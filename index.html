@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Bitwise · Ethereum Validator Performance</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="A live performance dashboard for Bitwise's Ethereum validator operation, ranked against peer Lido operators and the network." />
+  <link rel="stylesheet" href="styles/fonts.css" />
+  <link rel="stylesheet" href="site.css" />
+</head>
+<body class="theme-light">
+
+  <div class="experimental-banner" role="note" aria-label="Experimental notice">
+    Experimental — figures and layouts are subject to change. Not for distribution.
+  </div>
+
+  <div class="boot-overlay" id="boot-overlay">Loading data…</div>
+
+  <!-- ============================================================
+       Sticky top nav — brand, tab links, window switch, theme
+       ============================================================ -->
+  <nav class="site-nav" aria-label="Primary">
+    <div class="container row">
+      <a class="brand" href="#home" aria-label="Bitwise — home">
+        <svg class="wordmark" viewBox="0 0 92 21" fill="currentColor" aria-hidden="true">
+          <path d="M6.65783 17.9122V10.1221H8.34548C11.4689 10.1221 13.6855 11.2274 13.6855 14.9202C13.6855 18.0471 12.3505 19.5296 9.37819 19.5296C7.94245 19.5296 6.65783 19.4757 6.65783 17.9122ZM6.65783 9.36955V2.87905C6.65783 1.89411 6.82154 1.84361 8.10399 1.84361C11.7058 1.84361 13.3157 2.6265 13.3157 5.32877C13.3157 7.7785 11.9514 9.31905 9.16818 9.36955H6.65783ZM2.38354 3.99388V17.003C2.38354 19.3146 2.15037 19.5296 0 19.5565V20.2822H9.35278C13.1354 20.2822 17.3843 19.6102 17.3843 15.0947C17.3843 11.8155 14.379 10.4178 11.7363 9.88026V9.8265C14.0421 9.39645 16.2961 7.99877 16.2961 5.28405C16.2961 1.30605 11.4255 0.714722 8.26467 0.714722H0V1.44044C2.15037 1.46732 2.38354 1.68235 2.38354 3.99388ZM21.1495 10.5461C21.1495 10.2306 20.8501 9.91512 19.4346 9.83625V9.20525C21.0406 8.91605 22.6194 8.41651 24.1982 7.86439V18.3022C24.1982 19.1172 24.3615 19.2749 25.7226 19.2749V19.9059H19.5163V19.2749C20.9862 19.2749 21.1495 19.1172 21.1495 18.3022V10.5461ZM24.5985 2.699C24.5985 3.83288 23.6375 4.68329 22.6481 4.68329C21.6588 4.68329 20.6977 3.83288 20.6977 2.699C20.6977 1.56513 21.6588 0.714722 22.6481 0.714722C23.6375 0.714722 24.5985 1.56513 24.5985 2.699ZM34.5731 9.2977C34.6288 9.3695 34.6787 9.45159 34.7217 9.54548L39.4097 20.2198H40.1249L43.9919 10.7549L47.9384 20.2198H48.733L52.3881 11.1493C52.8119 10.0713 53.2621 9.01964 54.507 8.80931V8.17832H50.5075V8.80931L50.5671 8.81915C51.3375 8.94629 52.0173 9.05846 52.0173 9.54548C52.0173 9.75581 51.8584 10.1502 51.6464 10.676L49.5276 16.4602L47.0643 10.3868C47.0268 10.2844 46.9693 10.149 46.9108 10.011C46.804 9.75929 46.6935 9.49892 46.6935 9.41401C46.6935 9.07223 47.3557 8.88818 48.3621 8.80931V8.17832H41.4227V8.80931C42.9589 8.94077 43.4357 9.44031 43.4357 9.88726C43.4357 10.1539 43.2843 10.5145 43.0935 10.969C43.0586 11.0522 43.0224 11.1386 42.9854 11.2281L40.9195 16.355L38.4298 10.5709C38.3733 10.4267 38.3144 10.2923 38.2597 10.1677C38.1349 9.88315 38.0325 9.64944 38.0325 9.4666C38.0325 9.12481 38.7211 8.80931 39.8336 8.80931V8.17832H33.4239V8.18367L30.9649 8.18787V3.72512L26.7653 8.47835V9.11211H28.1484V17.8264C28.1484 19.2524 29.3303 20.2822 31.1158 20.2822C32.2224 20.2822 33.9323 19.5164 34.5611 18.5921V17.6415C33.9826 18.196 33.2785 18.8562 32.4486 18.8562C31.0907 18.8562 30.9649 17.932 30.9649 17.2982V9.11211L33.8612 9.10635C33.8612 9.10635 34.4489 9.15481 34.5731 9.2977ZM55.616 9.83625C57.0314 9.91512 57.3308 10.2306 57.3308 10.5461V18.3022C57.3308 19.1172 57.1675 19.2749 55.6976 19.2749V19.9059H61.9039V19.2749C60.5429 19.2749 60.3795 19.1172 60.3795 18.3022V7.86439C58.8007 8.41651 57.2219 8.91605 55.616 9.20525V9.83625ZM58.8582 4.68329C59.8476 4.68329 60.8087 3.83288 60.8087 2.699C60.8087 1.56513 59.8476 0.714722 58.8582 0.714722C57.8689 0.714722 56.9078 1.56513 56.9078 2.699C56.9078 3.83288 57.8689 4.68329 58.8582 4.68329ZM72.8554 8.83782C71.3383 8.28533 69.9567 7.86439 68.5752 7.86439C66.4622 7.86439 63.7532 8.94305 63.7532 11.3635C63.7532 13.2577 65.487 14.2312 67.2207 15.0204C68.9544 15.836 70.6882 16.4938 70.6882 17.7566C70.6882 18.8089 70.038 19.6508 68.9003 19.6508C66.2726 19.6508 64.9723 17.5198 64.4847 15.2835L63.8345 15.3888L64.0783 19.3614C65.1619 19.8349 67.1123 20.2822 68.2772 20.2822C70.8778 20.2822 73.3701 19.4666 73.3701 16.5463C73.3701 14.5206 71.5551 13.626 69.8755 12.8104C67.8167 11.8108 66.2726 11.1267 66.2726 10.2322C66.2726 9.23245 67.1936 8.4958 68.1418 8.4958C70.3632 8.4958 71.528 10.5479 72.2053 12.3632L72.8554 12.3106V8.83782ZM86.2423 15.7045L86.6189 16.0991C85.5429 18.6773 83.7136 20.2822 80.7277 20.2822C76.8809 20.2822 74.7827 17.9144 74.7827 14.2837C74.7827 10.6794 77.419 7.86439 81.1043 7.86439C84.0095 7.86439 86.565 9.99541 86.565 12.942H77.7956C77.6611 15.4677 79.2751 17.9144 82.0727 17.9144C83.9289 17.9144 85.1394 17.1251 86.2423 15.7045ZM77.8084 12.3799H82.7024C83.1995 12.3799 83.3566 12.3041 83.3566 11.7734C83.3566 10.2064 82.1528 8.99326 80.7396 8.99326C78.5412 8.99326 77.913 10.8382 77.8084 12.3799Z"/>
+          <path d="M88.1542 9.64194C89.3296 9.64194 90.2731 8.67285 90.2731 7.47069C90.2731 6.26853 89.3296 5.29944 88.1542 5.29944C86.9827 5.29944 86.0352 6.26853 86.0352 7.47069C86.0352 8.67285 86.9827 9.64194 88.1542 9.64194ZM88.1542 9.08584C87.2746 9.08584 86.5669 8.36618 86.5669 7.47069C86.5669 6.57111 87.2746 5.85554 88.1542 5.85554C89.0378 5.85554 89.7414 6.57111 89.7414 7.47069C89.7414 8.36618 89.0378 9.08584 88.1542 9.08584ZM87.8183 8.43569V7.76101H88.1182L88.562 8.43569H89.1577L88.6499 7.68741C88.9098 7.60972 89.0617 7.38482 89.0617 7.08223C89.0617 6.70196 88.7699 6.44435 88.3421 6.44435H87.3185V8.43569H87.8183ZM87.8183 6.86961H88.2221C88.526 6.86961 88.526 6.95548 88.526 7.11904C88.526 7.28669 88.422 7.36438 88.2142 7.36438H87.8183V6.86961Z"/>
+        </svg>
+      </a>
+
+      <ul class="primary-tabs" role="tablist">
+        <li><a data-tab-link="home"         href="#home"         role="tab">Home</a></li>
+        <li><a data-tab-link="kpis"         href="#kpis"         role="tab">KPIs</a></li>
+        <li><a data-tab-link="ranking"      href="#ranking"      role="tab">Ranking</a></li>
+        <li><a data-tab-link="radar"        href="#radar"        role="tab">Radar</a></li>
+        <li><a data-tab-link="duties"       href="#duties"       role="tab">Duties</a></li>
+        <li><a data-tab-link="heatmap"      href="#heatmap"      role="tab">Heatmap</a></li>
+        <li><a data-tab-link="distribution" href="#distribution" role="tab">Distribution</a></li>
+        <li><a data-tab-link="operators"    href="#operators"    role="tab">Operators</a></li>
+        <li><a data-tab-link="deck"         href="#deck"         role="tab">Deck</a></li>
+        <li><a data-tab-link="methodology"  href="#methodology"  role="tab">Methodology</a></li>
+      </ul>
+
+      <div class="utilities">
+        <div class="window-switch" role="tablist" aria-label="Evaluation window">
+          <button data-window="7d"  role="tab">7d</button>
+          <button data-window="30d" role="tab">30d</button>
+          <button data-window="90d" role="tab" class="active">90d</button>
+        </div>
+        <button class="theme-toggle" aria-label="Toggle dark mode">
+          <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+          <svg class="sun"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================================================================
+       Global context bar — operator selector + status pills.
+       Lives outside <main> so it persists across every tab.
+       ================================================================ -->
+  <header class="context-bar" id="context-bar" aria-label="Dashboard context">
+    <div class="container context-row">
+      <div class="operator-selector">
+        <label for="operator-select" class="kicker">Selected operator</label>
+        <div class="operator-select-row">
+          <select id="operator-select" aria-label="Select operator"></select>
+          <button id="reset-operator" type="button" class="btn-mini">Reset to Bitwise</button>
+        </div>
+      </div>
+      <div class="dash-status">
+        <div class="dash-stat-pill">
+          <span class="k">Window</span>
+          <span class="v" id="dash-window">90d</span>
+        </div>
+        <div class="dash-stat-pill">
+          <span class="k">Pop.</span>
+          <span class="v">35 Lido ops</span>
+        </div>
+        <div class="dash-stat-pill">
+          <span class="k">Refreshed</span>
+          <span class="v pulled-stamp">—</span>
+        </div>
+        <div class="dash-stat-pill live">
+          <span class="live-dot"></span>
+          <span class="v">live · beaconcha.in v2</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ================================================================
+         #home  ·  Narrative landing
+         ================================================================ -->
+    <div class="tab-pane" data-tab-content="home" role="tabpanel">
+
+      <section class="hero">
+        <div class="container">
+          <span class="eyebrow">Ethereum validator performance · Live</span>
+          <h1 class="display">
+            Above the&nbsp;<em>median</em>.<br/>
+            Outperforming the field.
+          </h1>
+          <p class="lede">
+            A live read on Bitwise's Ethereum validator operation, ranked against 34 peer operators inside the Lido protocol, the curated institutional peer set, and the mainnet baseline.
+          </p>
+          <p class="kicker" id="hero-validator-line" style="text-transform: none; letter-spacing: 0.04em; margin-bottom: clamp(2rem, 3vw, 3rem);">—</p>
+
+          <div class="hero-kpis" id="hero-kpis"><!-- populated by JS --></div>
+
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#kpis">Open the dashboard <span aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost" href="#methodology">How we measure performance</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="frame bg-dark" aria-label="At-a-glance comparison">
+        <div class="container">
+          <div class="section-head split">
+            <div>
+              <span class="kicker">— At a glance</span>
+              <h2 class="section-title" style="margin-top: 1rem; color: #fff;">
+                Five duties.<br /><em>Five wins.</em>
+              </h2>
+            </div>
+            <p class="section-lede">
+              Bitwise's duty-level rate vs three reference points — institutional peer mean, Lido cross-operator median, and the Ethereum mainnet aggregate — over the active window. The Dashboard tab unpacks the rest.
+            </p>
+          </div>
+          <div class="stat-row" id="stat-row" data-pulse><!-- populated by JS --></div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ================================================================
+         #kpis  ·  Headline KPI tiles for the selected operator
+         ================================================================ -->
+    <div class="tab-pane" data-tab-content="kpis" role="tabpanel" hidden>
+      <section class="dashboard">
+        <div class="container">
+          <header class="dash-head">
+            <div class="dash-title-block">
+              <span class="kicker">Component · KPI tiles</span>
+              <h1 class="dash-title">Headline <em>KPIs</em></h1>
+            </div>
+          </header>
+          <div class="dash-kpis" id="dash-kpis"><!-- populated by JS --></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================
+         #ranking  ·  Ranked board — BeaconScore total
+         ================================================================ -->
+    <div class="tab-pane" data-tab-content="ranking" role="tabpanel" hidden>
+      <section class="dashboard ranking-page">
+        <div class="container">
+
+          <header class="dash-head ranking-head">
+            <div class="dash-title-block">
+              <span class="kicker">Component · Ranked leaderboard</span>
+              <h1 class="dash-title">BeaconScore <em>ranking</em></h1>
+              <p class="ranking-deck" id="rank-headline">—</p>
+            </div>
+            <p class="ranking-sub" id="rank-deck">—</p>
+          </header>
+
+          <div class="chart-legend ranking-legend">
+            <span><span class="swatch bitwise"></span>Bitwise</span>
+            <button id="inst-toggle" type="button" class="legend-toggle" aria-pressed="true" aria-label="Toggle institutional peer highlight">
+              <span class="swatch inst-chip"></span><span class="legend-text">Institutional peer</span>
+            </button>
+            <span><span class="swatch peer"></span>Other Lido operator</span>
+            <span><span class="swatch median"></span>Lido median</span>
+            <span><span class="swatch inst"></span>Institutional mean</span>
+            <span><span class="swatch network"></span>Mainnet network</span>
+          </div>
+
+          <div class="chart-host ranking-chart-host">
+            <svg id="rank-chart" class="chart-svg" role="img" aria-label="BeaconScore total ranking"></svg>
+            <div class="chart-tooltip" id="chart-tooltip" aria-hidden="true"></div>
+          </div>
+
+          <p class="ranking-source" id="rank-source">—</p>
+
+          <!-- Comparator focus — bar options for picking a permanent style -->
+          <section class="ranking-focus" aria-label="Bitwise vs comparators">
+            <header class="ranking-focus-head">
+              <span class="kicker">Comparator focus · pick a treatment</span>
+              <h2 class="ranking-focus-title">Bitwise <em>vs</em> the field.</h2>
+              <p class="ranking-focus-deck">Each option below shows the same data — Bitwise against the Lido median, the institutional peer mean, and the mainnet network. Tell me which reads best and we'll keep it.</p>
+            </header>
+
+            <article class="focus-option" data-option="A">
+              <header class="focus-option-head">
+                <span class="focus-tag">Option A</span>
+                <h3>Same-scale trio</h3>
+                <p>Four horizontal bars on a single truncated axis. Direct read, mirrors the main chart's scale.</p>
+              </header>
+              <div class="focus-host" id="focus-A"><!-- populated by JS --></div>
+            </article>
+
+            <article class="focus-option" data-option="B">
+              <header class="focus-option-head">
+                <span class="focus-tag">Option B</span>
+                <h3>Bullet</h3>
+                <p>One hero bar for Bitwise. Network, Lido median, and Institutional peer marks overlay as inline reference rules — comparators ride on top of the focal bar.</p>
+              </header>
+              <div class="focus-host" id="focus-B"><!-- populated by JS --></div>
+            </article>
+
+            <article class="focus-option" data-option="C">
+              <header class="focus-option-head">
+                <span class="focus-tag">Option C</span>
+                <h3>Dot plot</h3>
+                <p>All four scores plotted as labeled dots on the same truncated axis. Strips away the bars; pure positional comparison along a number line.</p>
+              </header>
+              <div class="focus-host" id="focus-C"><!-- populated by JS --></div>
+            </article>
+
+            <article class="focus-option" data-option="D">
+              <header class="focus-option-head">
+                <span class="focus-tag">Option D</span>
+                <h3>Stacked tile cards</h3>
+                <p>One tile per comparator. Bitwise's bar plus the comparator's bar share an axis inside each tile.</p>
+              </header>
+              <div class="focus-host" id="focus-D"><!-- populated by JS --></div>
+            </article>
+          </section>
+
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================
+         #radar  ·  10-spoke rank-normalized radar
+         ================================================================ -->
+    <div class="tab-pane" data-tab-content="radar" role="tabpanel" hidden>
+      <section class="dashboard">
+        <div class="container">
+          <header class="dash-head">
+            <div class="dash-title-block">
+              <span class="kicker">Component · Radar</span>
+              <h1 class="dash-title">10-spoke <em>radar</em></h1>
+            </div>
+          </header>
+          <section class="dash-row">
+            <article class="dash-card spider-card spider-card-solo">
+              <header class="dash-card-head">
+                <span class="kicker">Radar · 10 spokes · rank-normalized</span>
+                <p class="dash-card-deck" id="spider-headline">—</p>
+                <p class="dash-card-foot">Outer ring = rank 1 of 35 · center = rank 35. Each spoke independently rank-normalized within its metric. A trace that hugs the outer ring on every spoke is uniform top-tier.</p>
+              </header>
+              <div class="spider-host">
+                <svg id="spider-chart" class="spider-svg" role="img" aria-label="10-spoke rank-normalized radar"></svg>
+                <div class="spider-tooltip" id="spider-tooltip" aria-hidden="true"></div>
+              </div>
+              <div class="spider-legend" id="spider-legend" role="list"></div>
+            </article>
+          </section>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================
+         #duties  ·  Three duty mega-cards
+         ================================================================ -->
+    <div class="tab-pane" data-tab-content="duties" role="tabpanel" hidden>
+      <section class="dashboard">
+        <div class="container">
+          <header class="dash-head">
+            <div class="dash-title-block">
+              <span class="kicker">Component · Duty-level scorecard</span>
+              <h1 class="dash-title">Duty <em>scorecard</em></h1>
+            </div>
+          </header>
+          <section class="dash-section duty-section">
+            <header class="dash-section-head">
+              <span class="kicker">— Duty-level scorecard</span>
+              <h2 class="dash-section-title" id="duty-headline">Inclusion. <em>Correctness.</em> Timing.</h2>
+              <p class="dash-section-deck" id="duty-deck">—</p>
+            </header>
+            <div class="duty-grid" id="duty-scorecard-host"><!-- populated --></div>
+          </section>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================
+         #heatmap  ·  Operator × metric rank tiers
+         ================================================================ -->
+    <div class="tab-pane" data-tab-content="heatmap" role="tabpanel" hidden>
+      <section class="dashboard">
+        <div class="container">
+          <header class="dash-head">
+            <div class="dash-title-block">
+              <span class="kicker">Component · Heatmap</span>
+              <h1 class="dash-title">Rank-tier <em>heatmap</em></h1>
+            </div>
+          </header>
+          <section class="dash-row">
+            <article class="dash-card">
+              <header class="dash-card-head">
+                <span class="kicker">Heatmap · 35 operators × 10 metrics · color = rank tier</span>
+                <p class="dash-card-deck">Click any operator name to focus the radar on that operator. Sorted by mean rank — best at the top. Cell number = rank on that metric in the comparable Lido population.</p>
+              </header>
+              <div id="heatmap-host" class="heatmap-host"><!-- populated --></div>
+            </article>
+          </section>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================
+         #distribution  ·  Per-duty distribution strips
+         ================================================================ -->
+    <div class="tab-pane" data-tab-content="distribution" role="tabpanel" hidden>
+      <section class="dashboard">
+        <div class="container">
+          <header class="dash-head">
+            <div class="dash-title-block">
+              <span class="kicker">Component · Distribution</span>
+              <h1 class="dash-title">Per-duty <em>distribution</em></h1>
+            </div>
+          </header>
+          <section class="dash-row">
+            <article class="dash-card">
+              <header class="dash-card-head">
+                <span class="kicker">Distribution · per-duty spread · 35 ops</span>
+                <p class="dash-card-deck">Each tick is one operator. Institutional peers slate; Bitwise green. Dashed marks: Lido median, institutional mean, network.</p>
+              </header>
+              <div id="distribution-host" class="distribution-host"><!-- populated --></div>
+            </article>
+          </section>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================
+         #operators  ·  Full sortable operator table
+         ================================================================ -->
+    <div class="tab-pane" data-tab-content="operators" role="tabpanel" hidden>
+
+      <section class="frame">
+        <div class="container">
+          <div class="section-head split">
+            <div>
+              <span class="kicker">— Operators</span>
+              <h2 class="section-title" style="margin-top: 1rem;">
+                Every operator, <em>ranked</em>.
+              </h2>
+            </div>
+            <p class="section-lede">
+              Every comparable Lido sub-entity operator over the active window. Click any column header to sort. Network and Institutional-peers rows pinned at the top, Bitwise highlighted, the five institutional members tagged. Toggle to reveal the four operators excluded from peer comparisons.
+            </p>
+          </div>
+
+          <div class="table-toolbar">
+            <div class="search">
+              <input type="search" id="op-search" placeholder="Search operators…" autocomplete="off" />
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="show-excluded" />
+              <span>Show 4 excluded operators</span>
+            </label>
+            <span class="hint">Click any column to sort</span>
+          </div>
+
+          <div class="full-table-host">
+            <table class="full-table" id="full-table"><!-- populated by JS --></table>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ================================================================
+         #deck  ·  Two-panel "industry-leading performance" slide,
+         styled after the BOS presentation layout: truncated-axis bar
+         chart on the left, zero-based bar chart on the right, Bitwise
+         picked out in green against named institutional peers in purple.
+         ================================================================ -->
+    <div class="tab-pane" data-tab-content="deck" role="tabpanel" hidden>
+      <section class="dashboard">
+        <div class="container">
+
+          <header class="dash-head">
+            <div class="dash-title-block">
+              <span class="kicker">Bitwise at a glance · <span id="deck-window">90d</span></span>
+              <h1 class="dash-title">Bitwise <em>vs.</em> named institutional peers</h1>
+              <p class="ranking-deck">Blockdaemon, Galaxy, Figment, P2P.org, Twinstake — the same "Institutional peers" group used across this dashboard. Bars are sorted by value, so Bitwise lands wherever it actually ranks.</p>
+            </div>
+          </header>
+
+          <section class="dash-row dash-row-split">
+            <article class="dash-card">
+              <header class="dash-card-head">
+                <span class="kicker">Average uptime (attestation participation)</span>
+                <div class="chart-legend">
+                  <span><span class="swatch bitwise"></span>Bitwise</span>
+                  <span><span class="swatch inst-chip"></span>Other institutional peers</span>
+                </div>
+              </header>
+              <div class="chart-host">
+                <svg id="deck-uptime-chart" class="chart-svg" role="img" aria-label="Average uptime by operator"></svg>
+              </div>
+              <p class="ranking-sub" id="deck-uptime-headline">—</p>
+            </article>
+
+            <article class="dash-card">
+              <header class="dash-card-head">
+                <span class="kicker">Missed proposals</span>
+                <div class="chart-legend">
+                  <span><span class="swatch bitwise"></span>Bitwise</span>
+                  <span><span class="swatch inst-chip"></span>Other institutional peers</span>
+                </div>
+              </header>
+              <div class="chart-host">
+                <svg id="deck-missed-chart" class="chart-svg" role="img" aria-label="Missed proposals by operator"></svg>
+              </div>
+              <p class="ranking-sub" id="deck-missed-headline">—</p>
+            </article>
+          </section>
+
+          <section class="dash-row">
+            <article class="dash-card">
+              <header class="dash-card-head">
+                <span class="kicker">Overall performance · BeaconScore total</span>
+                <div class="chart-legend">
+                  <span><span class="swatch bitwise"></span>Bitwise</span>
+                  <span><span class="swatch inst-chip"></span>Other institutional peers</span>
+                </div>
+              </header>
+              <div class="chart-host">
+                <svg id="deck-beaconscore-chart" class="chart-svg" role="img" aria-label="BeaconScore total by operator"></svg>
+              </div>
+              <p class="ranking-sub" id="deck-beaconscore-headline">—</p>
+            </article>
+          </section>
+
+          <section class="dash-row">
+            <article class="dash-card">
+              <header class="dash-card-head">
+                <span class="kicker">Sync committee success rate</span>
+                <div class="chart-legend">
+                  <span><span class="swatch bitwise"></span>Bitwise</span>
+                  <span><span class="swatch inst-chip"></span>Other institutional peers</span>
+                </div>
+              </header>
+              <div class="chart-host">
+                <svg id="deck-sync-chart" class="chart-svg" role="img" aria-label="Sync committee success rate by operator"></svg>
+              </div>
+              <p class="ranking-sub" id="deck-sync-headline">—</p>
+            </article>
+          </section>
+
+          <p class="ranking-source" id="deck-source">—</p>
+
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================
+         #methodology  ·  Definitions, endpoints, comparable population
+         ================================================================ -->
+    <div class="tab-pane" data-tab-content="methodology" role="tabpanel" hidden>
+
+      <section class="frame">
+        <div class="container">
+          <div class="section-head split">
+            <div>
+              <span class="kicker">— Methodology</span>
+              <h2 class="section-title" style="margin-top: 1rem;">
+                How we <em>measure</em> performance.
+              </h2>
+            </div>
+            <p class="section-lede">
+              Every number on this site comes straight from beaconcha.in's public v2 API and is recomputed on each pull. Below: the comparators, the formulas, the data contract, and the cadence.
+            </p>
+          </div>
+
+          <div class="method-grid">
+
+            <article class="method-card">
+              <h3 class="dash-card-title">BeaconScore</h3>
+              <p>BeaconScore is beaconcha.in's composite of attestation, proposal, and sync-committee participation, scaled 0–1. The dashboard shows BeaconScore total plus its three components. Higher is better.</p>
+            </article>
+
+            <article class="method-card">
+              <h3 class="dash-card-title">Comparable population</h3>
+              <p>35 fully-active Lido sub-entity operators. Excluded: <em>Kiln</em>, <em>Jump Crypto</em>, and <em>Anyblock Analytics</em> (missing duty data); <em>A41</em> (sample size of ≈3.4k attestations vs peers' ≈144M). The Operators tab can show or hide these four.</p>
+            </article>
+
+            <article class="method-card">
+              <h3 class="dash-card-title">Comparators</h3>
+              <p>
+                <strong>Bitwise</strong> · Attestant&nbsp;(BVI) Limited as registered with Lido.<br />
+                <strong>Institutional peers</strong> · simple mean across Blockdaemon, Galaxy, Figment, P2P.org, Twinstake.<br />
+                <strong>Lido median</strong> · cross-operator median across the 35 comparable operators.<br />
+                <strong>Network</strong> · mainnet-wide aggregate over the same window.
+              </p>
+            </article>
+
+            <article class="method-card">
+              <h3 class="dash-card-title">Rank density</h3>
+              <p>For each of the 10 performance metrics on the Dashboard radar (BS·TOTAL, BS·ATT, ATT·SUCCESS/HEAD/TARGET/EARNED, BS·SYNC, SYNC·SUCCESS, BS·PROP, PROP·SUCCESS), we compute Bitwise's rank within the comparable Lido population. RK&nbsp;N&nbsp;= count of metrics where rank ≤ N, divided by 10.</p>
+            </article>
+
+            <article class="method-card">
+              <h3 class="dash-card-title">Endpoints</h3>
+              <p>
+                Sub-entity rollups · <code>POST /api/v2/ethereum/validators/performance-aggregate</code><br /><br />
+                Network baseline · <code>POST /api/v2/ethereum/performance-aggregate</code><br /><br />
+                Range selector · <code>evaluation_window ∈ {7d, 30d, 90d}</code> rolling.
+              </p>
+            </article>
+
+            <article class="method-card">
+              <h3 class="dash-card-title">Data files</h3>
+              <p>
+                <code>data/lido_performance_7d.csv</code><br />
+                <code>data/lido_performance_30d.csv</code><br />
+                <code>data/lido_performance_90d.csv</code><br />
+                <code>data/network_performance.csv</code><br /><br />
+                Last refreshed · <span class="pulled-stamp">—</span>
+              </p>
+            </article>
+
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- ================================================================
+       FOOTER
+       ================================================================ -->
+  <footer class="site-foot">
+    <div class="container">
+      <div class="grid">
+        <div>
+          <svg class="brand-foot" viewBox="0 0 92 21" fill="currentColor" aria-label="Bitwise">
+            <path d="M6.65783 17.9122V10.1221H8.34548C11.4689 10.1221 13.6855 11.2274 13.6855 14.9202C13.6855 18.0471 12.3505 19.5296 9.37819 19.5296C7.94245 19.5296 6.65783 19.4757 6.65783 17.9122ZM6.65783 9.36955V2.87905C6.65783 1.89411 6.82154 1.84361 8.10399 1.84361C11.7058 1.84361 13.3157 2.6265 13.3157 5.32877C13.3157 7.7785 11.9514 9.31905 9.16818 9.36955H6.65783ZM2.38354 3.99388V17.003C2.38354 19.3146 2.15037 19.5296 0 19.5565V20.2822H9.35278C13.1354 20.2822 17.3843 19.6102 17.3843 15.0947C17.3843 11.8155 14.379 10.4178 11.7363 9.88026V9.8265C14.0421 9.39645 16.2961 7.99877 16.2961 5.28405C16.2961 1.30605 11.4255 0.714722 8.26467 0.714722H0V1.44044C2.15037 1.46732 2.38354 1.68235 2.38354 3.99388ZM21.1495 10.5461C21.1495 10.2306 20.8501 9.91512 19.4346 9.83625V9.20525C21.0406 8.91605 22.6194 8.41651 24.1982 7.86439V18.3022C24.1982 19.1172 24.3615 19.2749 25.7226 19.2749V19.9059H19.5163V19.2749C20.9862 19.2749 21.1495 19.1172 21.1495 18.3022V10.5461ZM24.5985 2.699C24.5985 3.83288 23.6375 4.68329 22.6481 4.68329C21.6588 4.68329 20.6977 3.83288 20.6977 2.699C20.6977 1.56513 21.6588 0.714722 22.6481 0.714722C23.6375 0.714722 24.5985 1.56513 24.5985 2.699ZM34.5731 9.2977C34.6288 9.3695 34.6787 9.45159 34.7217 9.54548L39.4097 20.2198H40.1249L43.9919 10.7549L47.9384 20.2198H48.733L52.3881 11.1493C52.8119 10.0713 53.2621 9.01964 54.507 8.80931V8.17832H50.5075V8.80931L50.5671 8.81915C51.3375 8.94629 52.0173 9.05846 52.0173 9.54548C52.0173 9.75581 51.8584 10.1502 51.6464 10.676L49.5276 16.4602L47.0643 10.3868C47.0268 10.2844 46.9693 10.149 46.9108 10.011C46.804 9.75929 46.6935 9.49892 46.6935 9.41401C46.6935 9.07223 47.3557 8.88818 48.3621 8.80931V8.17832H41.4227V8.80931C42.9589 8.94077 43.4357 9.44031 43.4357 9.88726C43.4357 10.1539 43.2843 10.5145 43.0935 10.969C43.0586 11.0522 43.0224 11.1386 42.9854 11.2281L40.9195 16.355L38.4298 10.5709C38.3733 10.4267 38.3144 10.2923 38.2597 10.1677C38.1349 9.88315 38.0325 9.64944 38.0325 9.4666C38.0325 9.12481 38.7211 8.80931 39.8336 8.80931V8.17832H33.4239V8.18367L30.9649 8.18787V3.72512L26.7653 8.47835V9.11211H28.1484V17.8264C28.1484 19.2524 29.3303 20.2822 31.1158 20.2822C32.2224 20.2822 33.9323 19.5164 34.5611 18.5921V17.6415C33.9826 18.196 33.2785 18.8562 32.4486 18.8562C31.0907 18.8562 30.9649 17.932 30.9649 17.2982V9.11211L33.8612 9.10635C33.8612 9.10635 34.4489 9.15481 34.5731 9.2977ZM55.616 9.83625C57.0314 9.91512 57.3308 10.2306 57.3308 10.5461V18.3022C57.3308 19.1172 57.1675 19.2749 55.6976 19.2749V19.9059H61.9039V19.2749C60.5429 19.2749 60.3795 19.1172 60.3795 18.3022V7.86439C58.8007 8.41651 57.2219 8.91605 55.616 9.20525V9.83625ZM58.8582 4.68329C59.8476 4.68329 60.8087 3.83288 60.8087 2.699C60.8087 1.56513 59.8476 0.714722 58.8582 0.714722C57.8689 0.714722 56.9078 1.56513 56.9078 2.699C56.9078 3.83288 57.8689 4.68329 58.8582 4.68329ZM72.8554 8.83782C71.3383 8.28533 69.9567 7.86439 68.5752 7.86439C66.4622 7.86439 63.7532 8.94305 63.7532 11.3635C63.7532 13.2577 65.487 14.2312 67.2207 15.0204C68.9544 15.836 70.6882 16.4938 70.6882 17.7566C70.6882 18.8089 70.038 19.6508 68.9003 19.6508C66.2726 19.6508 64.9723 17.5198 64.4847 15.2835L63.8345 15.3888L64.0783 19.3614C65.1619 19.8349 67.1123 20.2822 68.2772 20.2822C70.8778 20.2822 73.3701 19.4666 73.3701 16.5463C73.3701 14.5206 71.5551 13.626 69.8755 12.8104C67.8167 11.8108 66.2726 11.1267 66.2726 10.2322C66.2726 9.23245 67.1936 8.4958 68.1418 8.4958C70.3632 8.4958 71.528 10.5479 72.2053 12.3632L72.8554 12.3106V8.83782ZM86.2423 15.7045L86.6189 16.0991C85.5429 18.6773 83.7136 20.2822 80.7277 20.2822C76.8809 20.2822 74.7827 17.9144 74.7827 14.2837C74.7827 10.6794 77.419 7.86439 81.1043 7.86439C84.0095 7.86439 86.565 9.99541 86.565 12.942H77.7956C77.6611 15.4677 79.2751 17.9144 82.0727 17.9144C83.9289 17.9144 85.1394 17.1251 86.2423 15.7045ZM77.8084 12.3799H82.7024C83.1995 12.3799 83.3566 12.3041 83.3566 11.7734C83.3566 10.2064 82.1528 8.99326 80.7396 8.99326C78.5412 8.99326 77.913 10.8382 77.8084 12.3799Z"/>
+            <path d="M88.1542 9.64194C89.3296 9.64194 90.2731 8.67285 90.2731 7.47069C90.2731 6.26853 89.3296 5.29944 88.1542 5.29944C86.9827 5.29944 86.0352 6.26853 86.0352 7.47069C86.0352 8.67285 86.9827 9.64194 88.1542 9.64194ZM88.1542 9.08584C87.2746 9.08584 86.5669 8.36618 86.5669 7.47069C86.5669 6.57111 87.2746 5.85554 88.1542 5.85554C89.0378 5.85554 89.7414 6.57111 89.7414 7.47069C89.7414 8.36618 89.0378 9.08584 88.1542 9.08584ZM87.8183 8.43569V7.76101H88.1182L88.562 8.43569H89.1577L88.6499 7.68741C88.9098 7.60972 89.0617 7.38482 89.0617 7.08223C89.0617 6.70196 88.7699 6.44435 88.3421 6.44435H87.3185V8.43569H87.8183ZM87.8183 6.86961H88.2221C88.526 6.86961 88.526 6.95548 88.526 7.11904C88.526 7.28669 88.422 7.36438 88.2142 7.36438H87.8183V6.86961Z"/>
+          </svg>
+          <p>
+            Live duty-level performance for Bitwise's Ethereum validator operation, ranked against the comparable Lido peer set, the institutional peer subset, and the mainnet baseline. Refreshed from beaconcha.in v2.
+          </p>
+          <p style="margin-top: 0.75rem;">
+            Last refresh · <span class="pulled-stamp">—</span>
+          </p>
+        </div>
+        <div>
+          <h4>Tabs</h4>
+          <p>
+            <a href="#home">Home</a><br />
+            <a href="#kpis">KPIs</a><br />
+            <a href="#ranking">Ranking</a><br />
+            <a href="#radar">Radar</a><br />
+            <a href="#duties">Duties</a><br />
+            <a href="#heatmap">Heatmap</a><br />
+            <a href="#distribution">Distribution</a><br />
+            <a href="#operators">Operators</a><br />
+            <a href="#methodology">Methodology</a>
+          </p>
+        </div>
+        <div>
+          <h4>Endpoints</h4>
+          <p>
+            <code>POST /api/v2/ethereum/validators/performance-aggregate</code><br /><br />
+            <code>POST /api/v2/ethereum/performance-aggregate</code>
+          </p>
+        </div>
+        <div>
+          <h4>Data</h4>
+          <p>
+            <code>data/lido_performance_*.csv</code><br />
+            <code>data/network_performance.csv</code>
+          </p>
+        </div>
+      </div>
+      <div class="legal">
+        <span>Bitwise · Ethereum validator performance dashboard</span>
+        <span>Data via beaconcha.in</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

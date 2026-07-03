@@ -1,0 +1,8 @@
+.DS_Store
+.claude/settings.local.json
+
+# Marketing collateral marked "not for further distribution" — never publish.
+BOS-Presentation_EU.pdf
+
+# Ad-hoc internal analysis snapshots — not meant for the public repo.
+comparison_*/

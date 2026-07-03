@@ -1,0 +1,328 @@
+{
+  "data": [
+    {
+      "sub_entity": "Simply Staking",
+      "validator_count": 11226,
+      "beaconscore": 0.99130046,
+      "net_share": 0.005961262
+    },
+    {
+      "sub_entity": "SenseiNode",
+      "validator_count": 9937,
+      "beaconscore": 0.99020445,
+      "net_share": 0.0059254267
+    },
+    {
+      "sub_entity": "RockawayX Infra",
+      "validator_count": 10231,
+      "beaconscore": 0.9962052,
+      "net_share": 0.005925402
+    },
+    {
+      "sub_entity": "ParaFi Technologies LLC",
+      "validator_count": 10029,
+      "beaconscore": 0.9972163,
+      "net_share": 0.0059253704
+    },
+    {
+      "sub_entity": "Ebunker",
+      "validator_count": 10231,
+      "beaconscore": 0.9969624,
+      "net_share": 0.005925349
+    },
+    {
+      "sub_entity": "Gateway.fm AS",
+      "validator_count": 9474,
+      "beaconscore": 0.9966698,
+      "net_share": 0.005925107
+    },
+    {
+      "sub_entity": "Launchnodes",
+      "validator_count": 9495,
+      "beaconscore": 0.98643774,
+      "net_share": 0.0059250705
+    },
+    {
+      "sub_entity": "Develp GmbH",
+      "validator_count": 9474,
+      "beaconscore": 0.9965676,
+      "net_share": 0.005925045
+    },
+    {
+      "sub_entity": "InfStones",
+      "validator_count": 19477,
+      "beaconscore": 0.9965076,
+      "net_share": 0.005925029
+    },
+    {
+      "sub_entity": "Pier Two",
+      "validator_count": 16757,
+      "beaconscore": 0.9964524,
+      "net_share": 0.0059238863
+    }
+  ],
+  "paging": {
+    "next_cursor": "eyJTb3J0QnkiOiJuZXRfc2hhcmUiLCJTb3J0T3JkZXIiOiJkZXNjIiwiU29ydFZhbHVlIjowLjAwNTkyMzg4NjE5ODIxNjA2MSwiU3ViRW50aXR5IjoiUGllciBUd28ifQ"
+  },
+  "last_updated": 1777475231,
+  "range": {
+    "slot": {
+      "start": 13572928,
+      "end": 14220959
+    },
+    "epoch": {
+      "start": 424154,
+      "end": 444404
+    },
+    "timestamp": {
+      "start": 1769699159,
+      "end": 1777475542
+    }
+  }
+}
+{
+  "data": [
+    {
+      "sub_entity": "Pier Two",
+      "validator_count": 16757,
+      "beaconscore": 0.9964524,
+      "net_share": 0.0059238863
+    },
+    {
+      "sub_entity": "P2P.org",
+      "validator_count": 11789,
+      "beaconscore": 0.997276,
+      "net_share": 0.0059228917
+    },
+    {
+      "sub_entity": "Staking Facilities",
+      "validator_count": 9487,
+      "beaconscore": 0.9970307,
+      "net_share": 0.005906584
+    },
+    {
+      "sub_entity": "stakefish",
+      "validator_count": 10040,
+      "beaconscore": 0.99672645,
+      "net_share": 0.0059027737
+    },
+    {
+      "sub_entity": "Stakely",
+      "validator_count": 11253,
+      "beaconscore": 0.99718046,
+      "net_share": 0.005895288
+    },
+    {
+      "sub_entity": "Stakin by The Tie",
+      "validator_count": 10940,
+      "beaconscore": 0.99559397,
+      "net_share": 0.0058950875
+    },
+    {
+      "sub_entity": "ChainLayer",
+      "validator_count": 11329,
+      "beaconscore": 0.99734676,
+      "net_share": 0.0058950777
+    },
+    {
+      "sub_entity": "Solstice",
+      "validator_count": 11039,
+      "beaconscore": 0.994254,
+      "net_share": 0.00589494
+    },
+    {
+      "sub_entity": "Figment",
+      "validator_count": 11000,
+      "beaconscore": 0.9968509,
+      "net_share": 0.0058943774
+    },
+    {
+      "sub_entity": "DSRV",
+      "validator_count": 11344,
+      "beaconscore": 0.9953322,
+      "net_share": 0.00589423
+    }
+  ],
+  "paging": {
+    "next_cursor": "eyJTb3J0QnkiOiJuZXRfc2hhcmUiLCJTb3J0T3JkZXIiOiJkZXNjIiwiU29ydFZhbHVlIjowLjAwNTg5NDIzMDEwOTE2Nzk1NiwiU3ViRW50aXR5IjoiRFNSViJ9"
+  },
+  "last_updated": 1777475231,
+  "range": {
+    "slot": {
+      "start": 13572928,
+      "end": 14220959
+    },
+    "epoch": {
+      "start": 424154,
+      "end": 444404
+    },
+    "timestamp": {
+      "start": 1769699159,
+      "end": 1777475542
+    }
+  }
+}
+{
+  "data": [
+    {
+      "sub_entity": "RockX",
+      "validator_count": 11332,
+      "beaconscore": 0.9964243,
+      "net_share": 0.005894218
+    },
+    {
+      "sub_entity": "Allnodes",
+      "validator_count": 11330,
+      "beaconscore": 0.9963755,
+      "net_share": 0.005893402
+    },
+    {
+      "sub_entity": "Everstake",
+      "validator_count": 11309,
+      "beaconscore": 0.9956325,
+      "net_share": 0.005892889
+    },
+    {
+      "sub_entity": "Blockscape",
+      "validator_count": 11641,
+      "beaconscore": 0.99652845,
+      "net_share": 0.005892718
+    },
+    {
+      "sub_entity": "Blockdaemon",
+      "validator_count": 11000,
+      "beaconscore": 0.994992,
+      "net_share": 0.005881811
+    },
+    {
+      "sub_entity": "ChainSafe",
+      "validator_count": 11243,
+      "beaconscore": 0.9959966,
+      "net_share": 0.005880852
+    },
+    {
+      "sub_entity": "Prysm Team at Offchain Labs",
+      "validator_count": 11038,
+      "beaconscore": 0.9947107,
+      "net_share": 0.0058807577
+    },
+    {
+      "sub_entity": "Attestant (BVI) Limited",
+      "validator_count": 11244,
+      "beaconscore": 0.99782073,
+      "net_share": 0.005880628
+    },
+    {
+      "sub_entity": "Twinstake",
+      "validator_count": 11246,
+      "beaconscore": 0.99689317,
+      "net_share": 0.0058806227
+    },
+    {
+      "sub_entity": "HashKey Cloud",
+      "validator_count": 11251,
+      "beaconscore": 0.99201787,
+      "net_share": 0.005880617
+    }
+  ],
+  "paging": {
+    "next_cursor": "eyJTb3J0QnkiOiJuZXRfc2hhcmUiLCJTb3J0T3JkZXIiOiJkZXNjIiwiU29ydFZhbHVlIjowLjAwNTg4MDYxNzA0MDk2MDIzNCwiU3ViRW50aXR5IjoiSGFzaEtleSBDbG91ZCJ9"
+  },
+  "last_updated": 1777475231,
+  "range": {
+    "slot": {
+      "start": 13572928,
+      "end": 14220959
+    },
+    "epoch": {
+      "start": 424154,
+      "end": 444404
+    },
+    "timestamp": {
+      "start": 1769699159,
+      "end": 1777475542
+    }
+  }
+}
+{
+  "data": [
+    {
+      "sub_entity": "Sigma Prime",
+      "validator_count": 11245,
+      "beaconscore": 0.9953953,
+      "net_share": 0.0058806096
+    },
+    {
+      "sub_entity": "Kukis Global",
+      "validator_count": 11246,
+      "beaconscore": 0.9965458,
+      "net_share": 0.0058805845
+    },
+    {
+      "sub_entity": "Galaxy",
+      "validator_count": 11250,
+      "beaconscore": 0.99703294,
+      "net_share": 0.0058805738
+    },
+    {
+      "sub_entity": "RockLogic GmbH",
+      "validator_count": 10251,
+      "beaconscore": 0.9936947,
+      "net_share": 0.0058804406
+    },
+    {
+      "sub_entity": "Consensys",
+      "validator_count": 10111,
+      "beaconscore": 0.9949915,
+      "net_share": 0.0058801877
+    },
+    {
+      "sub_entity": "Chorus One",
+      "validator_count": 11395,
+      "beaconscore": 0.9963984,
+      "net_share": 0.0028787307
+    },
+    {
+      "sub_entity": "A41",
+      "validator_count": 9373,
+      "beaconscore": 0.9508138,
+      "net_share": 0
+    },
+    {
+      "sub_entity": "Anyblock Analytics",
+      "validator_count": 2300,
+      "beaconscore": null,
+      "net_share": 0
+    },
+    {
+      "sub_entity": "Jump Crypto",
+      "validator_count": 1000,
+      "beaconscore": null,
+      "net_share": 0
+    },
+    {
+      "sub_entity": "Kiln",
+      "validator_count": 10579,
+      "beaconscore": null,
+      "net_share": 0
+    }
+  ],
+  "paging": {
+    "next_cursor": ""
+  },
+  "last_updated": 1777475231,
+  "range": {
+    "slot": {
+      "start": 13572928,
+      "end": 14220959
+    },
+    "epoch": {
+      "start": 424154,
+      "end": 444404
+    },
+    "timestamp": {
+      "start": 1769699159,
+      "end": 1777475542
+    }
+  }
+}

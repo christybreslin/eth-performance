@@ -279,29 +279,7 @@ body.theme-dark .experimental-banner {
   gap: 14px;
 }
 
-/* Window switch — segmented control */
-.window-switch {
-  display: inline-flex;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--r-pill);
-  padding: 3px;
-  background: var(--bg);
-}
-.window-switch button {
-  font-family: var(--mono);
-  font-size: var(--t-cap);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  padding: 6px 14px;
-  border-radius: var(--r-pill);
-  transition: color var(--t-short), background var(--t-short);
-}
-.window-switch button:hover { color: var(--text-strong); }
-.window-switch button.active {
-  background: var(--text-strong);
-  color: var(--bg);
-}
+/* Window select — see .window-switch-select below (replaces the old segmented pill) */
 
 /* Theme toggle */
 .theme-toggle {
@@ -593,9 +571,18 @@ section.frame.bg-dark .chart-host {
 .chart-svg .bar-accent    { fill: var(--chart-bar-accent); }
 .chart-svg .bar-spotlight { fill: var(--chart-spotlight); }
 .chart-svg .row-label.inst { fill: var(--peer-deep); font-weight: 600; }
-.theme-dark .chart-svg .row-label.inst,
+.theme-dark .chart-svg .row-label.inst { fill: var(--peer-2, #c4cdd6); }
 .theme-dark .chart-svg .bar-inst { fill: var(--peer-2, #c4cdd6); }
-.theme-dark .chart-svg .bar-inst { fill: var(--peer-2, #c4cdd6); }
+.chart-svg .row-label.mid  { fill: var(--text-muted); font-weight: 600; }
+.chart-svg .row-value.mid  { fill: var(--text-muted); }
+
+/* Scoped fix — the new "vs. reference points" comparison charts only.
+   The shared .bar-inst/.row-label.inst dark-mode rule above falls back to an
+   undefined --peer-2 (reads as washed-out gray); everywhere else on the site
+   keeps that pre-existing behavior untouched, but these new charts should
+   show the real institutional purple. */
+.theme-dark .chart-svg.cmp-chart .bar-inst,
+.theme-dark .chart-svg.cmp-chart .row-label.inst { fill: var(--peer-deep); }
 .chart-svg .rank-num {
   font-family: var(--mono);
   font-size: 11px;
@@ -1344,6 +1331,48 @@ footer.site-foot .legal {
   gap: clamp(1rem, 1.6vw, 1.5rem);
   min-width: 0;
 }
+.callout {
+  border-radius: var(--r-md);
+  padding: 0.85em 1.1em;
+  font-size: var(--t-small);
+  line-height: 1.5;
+  margin-bottom: clamp(1rem, 1.5vw, 1.5rem);
+}
+.callout-warn {
+  background: color-mix(in srgb, var(--warn) 10%, var(--bg-elev));
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, var(--border));
+  color: var(--text-strong);
+}
+.callout-warn strong { color: var(--warn); }
+.theme-dark .callout-warn { background: color-mix(in srgb, var(--warn) 16%, var(--bg-elev)); }
+
+.custom-range-callout {
+  max-width: var(--container-max);
+  width: calc(100% - 2 * clamp(1.25rem, 4.5vw, 5rem));
+  margin: clamp(1rem, 2vw, 1.5rem) auto 0;
+}
+
+/* Window select — replaces the old segmented pill; scales to many options */
+.window-switch-select {
+  font-family: var(--mono);
+  font-size: var(--t-cap);
+  letter-spacing: 0.04em;
+  color: var(--text-strong);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  padding: 7px 30px 7px 14px;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 14px;
+}
+.window-switch-select:hover { border-color: var(--text-faint); }
+.window-switch-select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
 .dash-card-head .kicker { color: var(--primary); }
 .dash-card-title {
   font-family: var(--serif);
@@ -3808,4 +3837,143 @@ table.full-table tbody tr.inst-member-row td:first-child {
   padding-top: 6px;
   margin-top: 4px;
   letter-spacing: 0.04em;
+}
+
+/* ============================================================
+   Trends tab — weekly time-series line charts
+   Bitwise vs Lido mean/median vs Institutional mean/median,
+   2025 through H1 2026.
+   ============================================================ */
+.trends-hero {
+  padding: clamp(1.75rem, 3vw, 2.5rem) clamp(1.75rem, 3vw, 2.5rem) clamp(1.25rem, 2vw, 1.75rem);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--brand-4) 7%, var(--bg-elev)) 0%, var(--bg-elev) 65%);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+  margin-bottom: 1.75rem;
+}
+.theme-dark .trends-hero {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--brand-6) 10%, var(--bg-elev)) 0%, var(--bg-elev) 65%);
+}
+.trends-hero-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+.trends-hero-stats {
+  display: flex;
+  gap: clamp(1.5rem, 3vw, 3rem);
+  flex-wrap: wrap;
+  margin-top: 0.25rem;
+}
+.trends-hero-stat .th-label {
+  display: block;
+  font-family: var(--mono);
+  font-size: var(--t-cap);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 0.3rem;
+}
+.trends-hero-stat .th-value {
+  font-family: var(--serif);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 300;
+  font-stretch: 550%;
+  color: var(--text-strong);
+  font-style: italic;
+  line-height: 1;
+}
+.trends-hero-stat .th-value .unit { font-size: 0.55em; font-style: normal; color: var(--text-muted); margin-left: 0.15em; }
+.trends-hero-stat .th-foot {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 0.3rem;
+}
+.trends-hero-stat .th-foot.pos { color: var(--brand-6); }
+.theme-dark .trends-hero-stat .th-foot.pos { color: var(--brand-4); }
+.trends-hero-stat .th-foot.neg { color: var(--warn); }
+
+.trends-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+}
+@media (max-width: 900px) { .trends-grid { grid-template-columns: 1fr; } }
+
+.trend-card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+  padding: 1.5rem 1.5rem 1.15rem;
+  position: relative;
+}
+.trend-card.wide { grid-column: 1 / -1; }
+.trend-card-head { margin-bottom: 0.85rem; }
+.trend-card-head h3 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--text-strong);
+  margin: 0 0 0.2rem;
+}
+.trend-card-head .unit { font-size: 0.8125rem; color: var(--text-faint); }
+.trend-card .trend-legend {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.trend-legend .tl-item { display: flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
+.trend-legend .tl-swatch { width: 14px; height: 2px; border-radius: 1px; flex: none; }
+
+.trend-svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--sans); }
+.trend-svg .t-grid { stroke: var(--chart-grid); stroke-width: 1; }
+.trend-svg .t-axis-label { fill: var(--chart-axis); font-size: 10.5px; font-family: var(--mono); }
+.trend-svg .t-week-label { fill: var(--text-faint); font-size: 10px; font-family: var(--mono); }
+
+.trend-svg .t-line { fill: none; stroke-width: 2.25; }
+.trend-svg .t-line.bitwise { stroke: var(--chart-bar-accent); stroke-width: 2.75; }
+.trend-svg .t-line.lido    { stroke: var(--chart-axis); }
+.trend-svg .t-line.inst    { stroke: var(--peer-deep); }
+.theme-dark .trend-svg .t-line.inst { stroke: var(--peer); }
+
+.trend-svg .t-end-dot { r: 3.5; }
+.trend-svg .t-end-label { font-family: var(--mono); font-size: 11px; font-weight: 600; }
+.trend-svg .t-end-label.bitwise { fill: var(--chart-bar-accent); }
+.trend-svg .t-end-label.lido    { fill: var(--text-muted); }
+.trend-svg .t-end-label.inst    { fill: var(--peer-deep); }
+.theme-dark .trend-svg .t-end-label.inst { fill: var(--peer); }
+
+.trend-svg .t-crosshair { stroke: var(--border-strong); stroke-width: 1; pointer-events: none; opacity: 0; }
+.trend-svg .t-hover-dot { pointer-events: none; opacity: 0; }
+.trend-svg .t-hover-rect { fill: transparent; cursor: crosshair; }
+
+.trend-tooltip {
+  position: fixed;
+  pointer-events: none;
+  background: var(--text-strong);
+  color: var(--bg);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.55;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.4rem;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 100ms ease;
+  z-index: 20;
+  transform: translate(-50%, -100%);
+}
+.trend-tooltip.show { opacity: 1; }
+.trend-tooltip .tt-date { font-family: var(--sans); font-weight: 600; margin-bottom: 0.3rem; display: block; }
+.trend-tooltip .tt-row { display: flex; justify-content: space-between; gap: 1rem; }
+.trend-tooltip .tt-row .tt-swatch { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 0.4rem; }
 }

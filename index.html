@@ -38,15 +38,26 @@
         <li><a data-tab-link="distribution" href="#distribution" role="tab">Distribution</a></li>
         <li><a data-tab-link="operators"    href="#operators"    role="tab">Operators</a></li>
         <li><a data-tab-link="deck"         href="#deck"         role="tab">Deck</a></li>
+        <li><a data-tab-link="trends"       href="#trends"       role="tab">Trends</a></li>
         <li><a data-tab-link="methodology"  href="#methodology"  role="tab">Methodology</a></li>
       </ul>
 
       <div class="utilities">
-        <div class="window-switch" role="tablist" aria-label="Evaluation window">
-          <button data-window="7d"  role="tab">7d</button>
-          <button data-window="30d" role="tab">30d</button>
-          <button data-window="90d" role="tab" class="active">90d</button>
-        </div>
+        <select id="window-select" class="window-switch-select" aria-label="Evaluation window">
+          <optgroup label="Rolling">
+            <option value="7d">7d</option>
+            <option value="30d">30d</option>
+            <option value="90d" selected>90d</option>
+            <option value="all_time">All-time</option>
+          </optgroup>
+          <optgroup label="Calendar 2025–2026">
+            <option value="2025">2025</option>
+            <option value="Q1_2026">Q1 2026</option>
+            <option value="Q2_2026">Q2 2026</option>
+            <option value="H1_2026">H1 2026 (Q1+Q2)</option>
+            <option value="2025_H1_2026">2025–H1 2026</option>
+          </optgroup>
+        </select>
         <button class="theme-toggle" aria-label="Toggle dark mode">
           <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
           <svg class="sun"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
@@ -88,6 +99,10 @@
       </div>
     </div>
   </header>
+
+  <p id="custom-range-caveat" class="callout callout-warn custom-range-callout" hidden>
+    <strong>Heads up:</strong> this is a custom calendar range (Unix-timestamp selector), pulled per-operator from beaconcha.in. The network-wide comparator doesn't support custom ranges yet (only rolling 7d/30d/90d/all-time), so <strong>"Network" figures here are the all-time network aggregate, not this exact period</strong> — treat network comparisons on this window as approximate.
+  </p>
 
   <main>
 
@@ -396,17 +411,21 @@
             </div>
           </header>
 
+          <p id="deck-alltime-caveat" class="callout callout-warn" hidden>
+            <strong>Heads up:</strong> "All-time" means since each validator's own activation date, not a shared window like 7d/30d/90d. Operators here have all-time spans ranging from ~3.5 to ~5.5 years — some include pre-Merge (Sept 2022) history, others don't. Hover any bar to see that operator's actual start date.
+          </p>
+
           <section class="dash-row dash-row-split">
             <article class="dash-card">
               <header class="dash-card-head">
-                <span class="kicker">Average uptime (attestation participation)</span>
+                <span class="kicker">Missed attestations</span>
                 <div class="chart-legend">
                   <span><span class="swatch bitwise"></span>Bitwise</span>
                   <span><span class="swatch inst-chip"></span>Other institutional peers</span>
                 </div>
               </header>
               <div class="chart-host">
-                <svg id="deck-uptime-chart" class="chart-svg" role="img" aria-label="Average uptime by operator"></svg>
+                <svg id="deck-uptime-chart" class="chart-svg" role="img" aria-label="Missed attestations by operator"></svg>
               </div>
               <p class="ranking-sub" id="deck-uptime-headline">—</p>
             </article>
@@ -458,7 +477,139 @@
             </article>
           </section>
 
+          <header class="dash-head" style="margin-top: 2rem;">
+            <div class="dash-title-block">
+              <span class="kicker">Bitwise vs. reference points</span>
+              <h2 class="dash-title" style="font-size: var(--t-h4);">Bitwise <em>vs.</em> institutional mean <em>vs.</em> Lido median</h2>
+              <p class="ranking-deck">The same four metrics, collapsed to one comparison per group: the institutional peers' mean (small curated set — every named operator counts equally) and the full comparable-Lido population's median (resists skew from long-tail operators).</p>
+            </div>
+          </header>
+
+          <section class="dash-row dash-row-split">
+            <article class="dash-card">
+              <header class="dash-card-head">
+                <span class="kicker">Missed attestations · Bitwise vs. reference points</span>
+                <div class="chart-legend">
+                  <span><span class="swatch bitwise"></span>Bitwise</span>
+                  <span><span class="swatch inst-chip"></span>Institutional mean</span>
+                  <span><span class="swatch" style="background:var(--chart-bar)"></span>Lido median</span>
+                </div>
+              </header>
+              <div class="chart-host">
+                <svg id="deck-cmp-uptime-chart" class="chart-svg" role="img" aria-label="Missed attestations — Bitwise vs institutional mean vs Lido median"></svg>
+              </div>
+            </article>
+
+            <article class="dash-card">
+              <header class="dash-card-head">
+                <span class="kicker">Missed proposals · Bitwise vs. reference points</span>
+                <div class="chart-legend">
+                  <span><span class="swatch bitwise"></span>Bitwise</span>
+                  <span><span class="swatch inst-chip"></span>Institutional mean</span>
+                  <span><span class="swatch" style="background:var(--chart-bar)"></span>Lido median</span>
+                </div>
+              </header>
+              <div class="chart-host">
+                <svg id="deck-cmp-missed-chart" class="chart-svg" role="img" aria-label="Missed proposals — Bitwise vs institutional mean vs Lido median"></svg>
+              </div>
+            </article>
+          </section>
+
+          <section class="dash-row dash-row-split">
+            <article class="dash-card">
+              <header class="dash-card-head">
+                <span class="kicker">Overall performance · BeaconScore total — Bitwise vs. reference points</span>
+                <div class="chart-legend">
+                  <span><span class="swatch bitwise"></span>Bitwise</span>
+                  <span><span class="swatch inst-chip"></span>Institutional mean</span>
+                  <span><span class="swatch" style="background:var(--chart-bar)"></span>Lido median</span>
+                </div>
+              </header>
+              <div class="chart-host">
+                <svg id="deck-cmp-beaconscore-chart" class="chart-svg" role="img" aria-label="BeaconScore total — Bitwise vs institutional mean vs Lido median"></svg>
+              </div>
+            </article>
+
+            <article class="dash-card">
+              <header class="dash-card-head">
+                <span class="kicker">Sync committee success rate · Bitwise vs. reference points</span>
+                <div class="chart-legend">
+                  <span><span class="swatch bitwise"></span>Bitwise</span>
+                  <span><span class="swatch inst-chip"></span>Institutional mean</span>
+                  <span><span class="swatch" style="background:var(--chart-bar)"></span>Lido median</span>
+                </div>
+              </header>
+              <div class="chart-host">
+                <svg id="deck-cmp-sync-chart" class="chart-svg" role="img" aria-label="Sync committee success rate — Bitwise vs institutional mean vs Lido median"></svg>
+              </div>
+            </article>
+          </section>
+
           <p class="ranking-source" id="deck-source">—</p>
+
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================
+         #trends  ·  Weekly time series, 2025 through H1 2026 —
+         Bitwise vs Lido mean vs institutional mean.
+         Fixed range (not window-switchable) — every metric shares the
+         same 78-week span regardless of the nav's evaluation-window control.
+         ================================================================ -->
+    <div class="tab-pane" data-tab-content="trends" role="tabpanel" hidden>
+      <section class="dashboard">
+        <div class="container">
+
+          <header class="dash-head">
+            <div class="dash-title-block">
+              <span class="kicker">Weekly time series · 2025 – H1 2026</span>
+              <h1 class="dash-title">Bitwise <em>vs.</em> every average, <em>over time</em></h1>
+              <p class="ranking-deck">78 weekly buckets, 2025-01-01 through 2026-06-30, pulled per-operator via the Unix-timestamp range selector. Lido mean spans the full comparable Lido population (Bitwise included, like every other tab); institutional mean spans the five named peers only (Bitwise excluded — an external benchmark, not a group it belongs to).</p>
+            </div>
+          </header>
+
+          <div class="trends-hero">
+            <div class="trends-hero-head">
+              <div>
+                <span class="kicker">BeaconScore total · headline trend</span>
+              </div>
+            </div>
+            <div class="trends-hero-stats">
+              <div class="trends-hero-stat">
+                <span class="th-label">Latest week</span>
+                <span class="th-value" id="trends-stat-bitwise">—</span>
+                <span class="th-foot" id="trends-stat-bitwise-foot">—</span>
+              </div>
+              <div class="trends-hero-stat">
+                <span class="th-label">vs Lido mean</span>
+                <span class="th-value" id="trends-stat-vs-lido">—</span>
+                <span class="th-foot" id="trends-stat-vs-lido-foot">—</span>
+              </div>
+              <div class="trends-hero-stat">
+                <span class="th-label">vs institutional mean</span>
+                <span class="th-value" id="trends-stat-vs-inst">—</span>
+                <span class="th-foot" id="trends-stat-vs-inst-foot">—</span>
+              </div>
+              <div class="trends-hero-stat">
+                <span class="th-label">Change since Jan 2025</span>
+                <span class="th-value" id="trends-stat-change">—</span>
+                <span class="th-foot" id="trends-stat-change-foot">—</span>
+              </div>
+            </div>
+            <svg id="trends-hero-chart" class="trend-svg" role="img" aria-label="BeaconScore total, weekly, 2025 through H1 2026"></svg>
+            <div class="trend-legend">
+              <span class="tl-item"><span class="tl-swatch" style="background:var(--chart-bar-accent)"></span>Bitwise</span>
+              <span class="tl-item"><span class="tl-swatch" style="background:var(--chart-axis)"></span>Lido mean</span>
+              <span class="tl-item"><span class="tl-swatch" style="background:var(--peer-deep)"></span>Institutional mean</span>
+            </div>
+          </div>
+
+          <div class="trends-grid" id="trends-grid"></div>
+
+          <p class="ranking-source" style="margin-top:1.5rem;">
+            Source · beaconcha.in v2 · <code>POST /api/v2/ethereum/validators/performance-aggregate</code> · one call per (week, operator), Unix-timestamp range selector. Missed-attestation/proposal and sync-success figures are rates (% of assigned duties), not raw counts, so the Lido mean is comparable across operators of very different validator-set sizes.
+          </p>
 
         </div>
       </section>

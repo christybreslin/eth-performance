@@ -10,7 +10,7 @@ ENTITY="${ENTITY:-Lido}"
 SLEEP_SEC="${SLEEP_SEC:-0.3}"
 URL="https://beaconcha.in/api/v2/ethereum/validators/performance-aggregate"
 
-HEADER="sub_entity,validator_count,beaconscore_total,beaconscore_attestation,beaconscore_proposal,beaconscore_sync_committee,att_assigned,att_included,att_missed,att_correct_head,att_correct_source,att_correct_target,att_valuable_correct_head,att_valuable_correct_source,att_valuable_correct_target,att_avg_inclusion_delay,att_avg_inclusion_delay_ex_missed,sync_assigned,sync_successful,sync_missed,prop_assigned,prop_successful,prop_missed,prop_included_slashings,finality,error"
+HEADER="sub_entity,validator_count,beaconscore_total,beaconscore_attestation,beaconscore_proposal,beaconscore_sync_committee,att_assigned,att_included,att_missed,att_correct_head,att_correct_source,att_correct_target,att_valuable_correct_head,att_valuable_correct_source,att_valuable_correct_target,att_avg_inclusion_delay,att_avg_inclusion_delay_ex_missed,sync_assigned,sync_successful,sync_missed,prop_assigned,prop_successful,prop_missed,prop_included_slashings,finality,ts_start,ts_end,error"
 
 mkdir -p "$(dirname "$OUTPUT")"
 echo "$HEADER" > "$OUTPUT"
@@ -70,6 +70,8 @@ while IFS=$'\t' read -r sub vcount; do
       (.data.duties.proposal.missed            // null),
       (.data.duties.proposal.included_slashings // null),
       (.data.finality                          // null),
+      (.range.timestamp.start                  // null),
+      (.range.timestamp.end                    // null),
       (.error                                  // null)
     ] | @csv' >> "$OUTPUT"
 

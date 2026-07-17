@@ -14,10 +14,11 @@ with any static file server, and refresh the data with one shell command.
 ├── app.js                       ← loads CSVs, renders charts/tables
 ├── styles/fonts.css             ← @font-face rules
 ├── assets/fonts/                ← 4 woff2 files (Items, Neue Montreal, NM Mono)
-├── data/                        ← 4 CSVs the app fetches at runtime
+├── data/                        ← 5 CSVs the app fetches at runtime
 │   ├── lido_performance_7d.csv
 │   ├── lido_performance_30d.csv
 │   ├── lido_performance_90d.csv
+│   ├── lido_performance_all_time.csv
 │   └── network_performance.csv
 ├── pull_all.sh                  ← one-shot: refresh every CSV
 ├── lido_perf_pull.sh            ← per-operator Lido sub-entity pull
@@ -69,9 +70,10 @@ From this directory:
 ./pull_all.sh
 ```
 
-This pulls 7d / 30d / 90d Lido per-operator data, plus the 3-window network
-baseline, into `./data/`. ~40 sub-entities × 3 windows = ~120 calls + 3 baseline
-calls; budget ~1 minute total at the default 0.3s pacing.
+This pulls 7d / 30d / 90d / all_time Lido per-operator data, plus the
+4-window network baseline, into `./data/`. ~40 sub-entities × 4 windows =
+~160 calls + 4 baseline calls; budget ~1.5 minutes total at the default 0.3s
+pacing.
 
 ### 3.3 Endpoints used
 
@@ -80,8 +82,15 @@ calls; budget ~1 minute total at the default 0.3s pacing.
 | Lido sub-entity rollup | `POST https://beaconcha.in/api/v2/ethereum/validators/performance-aggregate` | `lido_perf_pull.sh` |
 | Network-wide baseline | `POST https://beaconcha.in/api/v2/ethereum/performance-aggregate` | `network_perf_pull.sh` |
 
-Both accept `range.evaluation_window ∈ {"7d", "30d", "90d"}` (rolling window,
-ending at the latest finalized epoch).
+Both accept `range.evaluation_window ∈ {"24h", "7d", "30d", "90d", "all_time"}`
+— all rolling except `all_time`, which is since validator activation. This
+dashboard pulls 7d/30d/90d/all_time (not 24h).
+
+beaconcha.in's docs also describe fixed calendar/epoch/slot ranges under the
+same `range` field (`range.timestamp`, `range.epoch`, `range.slot`) — as of
+2026-07, these are explicitly documented as "coming soon, exclusively for
+Scale and Enterprise plans" and return `HTTP 400` on every plan tier today,
+confirmed via live test calls with the exact schema. Not usable yet.
 
 ### 3.4 Per-operator request shape
 

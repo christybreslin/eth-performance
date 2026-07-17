@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pull every dataset the site needs, for 7d / 30d / 90d windows.
+# Pull every dataset the site needs, for 7d / 30d / 90d / all_time windows.
 # Output goes to ./data/.
 set -euo pipefail
 
@@ -8,10 +8,10 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p data
 
-WINDOWS=("7d" "30d" "90d")
+WINDOWS=("7d" "30d" "90d" "all_time")
 
 echo "============================================================"
-echo "Lido sub-entity performance — 35+ operators × 3 windows"
+echo "Lido sub-entity performance — 35+ operators × 4 windows"
 echo "============================================================"
 for win in "${WINDOWS[@]}"; do
   echo
@@ -21,7 +21,7 @@ done
 
 echo
 echo "============================================================"
-echo "Network-wide baseline — 3 windows in one file"
+echo "Network-wide baseline — 4 windows in one file"
 echo "============================================================"
 ./network_perf_pull.sh data/network_performance.csv
 

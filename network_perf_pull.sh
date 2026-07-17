@@ -6,7 +6,7 @@ set -euo pipefail
 OUTPUT="${1:-data/network_performance.csv}"
 CHAIN="${CHAIN:-mainnet}"
 URL="https://beaconcha.in/api/v2/ethereum/performance-aggregate"
-WINDOWS=("7d" "30d" "90d")
+WINDOWS=("7d" "30d" "90d" "all_time")
 
 HEADER="window,beaconscore_total,beaconscore_attestation,beaconscore_proposal,beaconscore_sync_committee,att_assigned,att_included,att_missed,att_correct_head,att_correct_source,att_correct_target,att_valuable_correct_head,att_valuable_correct_source,att_valuable_correct_target,att_avg_inclusion_delay,att_avg_inclusion_delay_ex_missed,sync_assigned,sync_successful,sync_missed,prop_assigned,prop_successful,prop_missed,prop_included_slashings,finality,slot_start,slot_end,epoch_start,epoch_end,ts_start,ts_end,error"
 

@@ -13,6 +13,39 @@ const BITWISE_LABEL = "Bitwise";                    // user-facing label
 const EXCLUDED = new Set(["Kiln", "Jump Crypto", "Anyblock Analytics", "A41"]);
 const INSTITUTIONAL_PEERS = ["Blockdaemon", "Galaxy", "Figment", "P2P.org", "Twinstake"];
 const INSTITUTIONAL_SET = new Set(INSTITUTIONAL_PEERS);
+const WINDOW_LABEL = {
+  "7d": "7d", "30d": "30d", "90d": "90d", "all_time": "all-time",
+  "2025": "2025", "Q1_2026": "Q1 2026", "Q2_2026": "Q2 2026",
+  "H1_2026": "H1 2026", "2025_H1_2026": "2025–H1 2026",
+};
+const windowLabel = w => WINDOW_LABEL[w] || w;
+
+// Calendar-range windows (Unix-timestamp selector) — as opposed to the
+// original rolling windows (7d/30d/90d/all_time). The network-wide
+// performance-aggregate endpoint doesn't support custom timestamp ranges yet
+// (only evaluation_window), so these borrow the all-time network aggregate
+// as an approximate baseline — see loadAll() and the custom-range callout.
+const CUSTOM_RANGE_WINDOWS = new Set(["2025", "Q1_2026", "Q2_2026", "H1_2026", "2025_H1_2026"]);
+const isCustomRange = w => CUSTOM_RANGE_WINDOWS.has(w);
+
+// ----- Trends tab — weekly time series, 2025 through H1 2026 -----
+// Each file is wide-format: week_start,week_end,Bitwise,Lido_mean,Lido_median,Institutional_mean,Institutional_median
+// beaconscore_* values are 0-1 fractions; *_rate values are already 0-100 percentages; avg_inclusion_delay is in slots.
+const TRENDS_METRICS = [
+  { key: "beaconscore_total",       file: "data/weekly_bitwise_vs_averages_beaconscore_total.csv",       label: "BeaconScore total",             unit: "score · higher is better",        fmt: v => (v * 100).toFixed(3) + "%", hero: true },
+  { key: "beaconscore_attestation", file: "data/weekly_bitwise_vs_averages_beaconscore_attestation.csv", label: "BeaconScore · attestation",     unit: "score · higher is better",        fmt: v => (v * 100).toFixed(3) + "%" },
+  { key: "beaconscore_proposal",    file: "data/weekly_bitwise_vs_averages_beaconscore_proposal.csv",    label: "BeaconScore · proposal",        unit: "score · higher is better",        fmt: v => (v * 100).toFixed(3) + "%" },
+  { key: "beaconscore_sync",        file: "data/weekly_bitwise_vs_averages_beaconscore_sync.csv",        label: "BeaconScore · sync committee",  unit: "score · higher is better",        fmt: v => (v * 100).toFixed(3) + "%" },
+  { key: "att_missed_rate",         file: "data/weekly_bitwise_vs_averages_att_missed_rate.csv",         label: "Missed attestations",           unit: "% of assigned · lower is better", fmt: v => v.toFixed(3) + "%" },
+  { key: "prop_missed_rate",        file: "data/weekly_bitwise_vs_averages_prop_missed_rate.csv",        label: "Missed proposals",              unit: "% of assigned · lower is better", fmt: v => v.toFixed(2) + "%" },
+  { key: "sync_success_rate",       file: "data/weekly_bitwise_vs_averages_sync_success_rate.csv",       label: "Sync committee success",        unit: "% of assigned · higher is better",fmt: v => v.toFixed(2) + "%" },
+  { key: "avg_inclusion_delay",     file: "data/weekly_bitwise_vs_averages_avg_inclusion_delay.csv",     label: "Avg inclusion delay",           unit: "slots · lower is better",         fmt: v => v.toFixed(4) },
+];
+const TRENDS_SERIES = [
+  { key: "Bitwise",            label: "Bitwise",             cls: "bitwise" },
+  { key: "Lido_mean",          label: "Lido mean",           cls: "lido" },
+  { key: "Institutional_mean", label: "Institutional mean",  cls: "inst" },
+];
 
 const COUNTER_FIELDS = [
   "validator_count",
@@ -31,8 +64,11 @@ const MEAN_FIELDS = [
 const STATE = {
   window: "90d",
   tab: "home",
-  lido:    { "7d": null, "30d": null, "90d": null },
-  network: { "7d": null, "30d": null, "90d": null },
+  lido:    { "7d": null, "30d": null, "90d": null, "all_time": null,
+             "2025": null, "Q1_2026": null, "Q2_2026": null, "H1_2026": null, "2025_H1_2026": null },
+  network: { "7d": null, "30d": null, "90d": null, "all_time": null,
+             "2025": null, "Q1_2026": null, "Q2_2026": null, "H1_2026": null, "2025_H1_2026": null },
+  trends: {},   // metric key -> parsed weekly rows
   sortKey: "beaconscore_total",
   sortDir: "desc",
   showExcluded: false,
@@ -186,6 +222,7 @@ const pct  = x => x == null ? "—" : (x * 100).toFixed(2) + "%";
 const pct3 = x => x == null ? "—" : (x * 100).toFixed(3) + "%";
 const num  = x => x == null ? "—" : Number(x).toLocaleString();
 const slot = x => x == null ? "—" : x.toFixed(4);
+const fmtDate = ts => ts == null ? "—" : new Date(ts * 1000).toISOString().slice(0, 10);
 
 // Signed-percent formatter for performance-rate deltas. The underlying values
 // are percentages; the delta uses the same unit (%) — no separate "bps"/"pp"
@@ -226,16 +263,34 @@ async function fetchCsv(path) {
   return parseCsv(await res.text());
 }
 async function loadAll() {
-  const [d7, d30, d90, net] = await Promise.all([
+  const [d7, d30, d90, dAll, d2025, dQ1, dQ2, dH1, d25H1, net] = await Promise.all([
     fetchCsv("data/lido_performance_7d.csv"),
     fetchCsv("data/lido_performance_30d.csv"),
     fetchCsv("data/lido_performance_90d.csv"),
+    fetchCsv("data/lido_performance_all_time.csv"),
+    fetchCsv("data/lido_performance_2025.csv"),
+    fetchCsv("data/lido_performance_Q1_2026.csv"),
+    fetchCsv("data/lido_performance_Q2_2026.csv"),
+    fetchCsv("data/lido_performance_H1_2026.csv"),
+    fetchCsv("data/lido_performance_2025_H1_2026.csv"),
     fetchCsv("data/network_performance.csv"),
   ]);
   STATE.lido["7d"]  = d7;
   STATE.lido["30d"] = d30;
   STATE.lido["90d"] = d90;
+  STATE.lido["all_time"] = dAll;
+  STATE.lido["2025"] = d2025;
+  STATE.lido["Q1_2026"] = dQ1;
+  STATE.lido["Q2_2026"] = dQ2;
+  STATE.lido["H1_2026"] = dH1;
+  STATE.lido["2025_H1_2026"] = d25H1;
   for (const r of net) STATE.network[r.window] = r;
+  // Custom calendar ranges have no matching network-wide snapshot (see
+  // CUSTOM_RANGE_WINDOWS comment) — approximate with the all-time network row.
+  for (const w of CUSTOM_RANGE_WINDOWS) STATE.network[w] = STATE.network["all_time"];
+
+  const trendsRows = await Promise.all(TRENDS_METRICS.map(m => fetchCsv(m.file)));
+  TRENDS_METRICS.forEach((m, i) => { STATE.trends[m.key] = trendsRows[i]; });
 
   const tsEnd = STATE.network["90d"]?.ts_end;
   if (tsEnd) {
@@ -249,6 +304,7 @@ async function loadAll() {
 //  Render — entry points
 // ============================================================
 function render() {
+  renderCustomRangeCaveat();
   // Hero & at-a-glance band live on the Home tab.
   renderHero();
   renderStatRow();
@@ -263,6 +319,7 @@ function render() {
   renderRankingFocus();
   renderDistribution();
   renderDeck();
+  renderTrends();
   // Compare tab — multi-panel dashboard
   renderCompareKpis();
   renderCompareDutyCards();
@@ -275,7 +332,13 @@ function render() {
 function renderDashHead() {
   const w = STATE.window;
   const el = document.getElementById("dash-window");
-  if (el) el.textContent = w;
+  if (el) el.textContent = windowLabel(w);
+}
+
+function renderCustomRangeCaveat() {
+  const el = document.getElementById("custom-range-caveat");
+  if (!el) return;
+  el.hidden = !isCustomRange(STATE.window);
 }
 
 function renderDashKpis() {
@@ -471,7 +534,7 @@ function renderHero() {
   const totalLido = peers.reduce((s, r) => s + r.validator_count, 0);
   const vEl = document.getElementById("hero-validator-line");
   if (vEl) {
-    vEl.innerHTML = `<span class="mono">${num(bitwise.validator_count)}</span> Bitwise validators · <span class="mono">${pct(bitwise.validator_count / totalLido)}</span> of the comparable Lido pool · evaluation window <span class="mono">${w}</span>`;
+    vEl.innerHTML = `<span class="mono">${num(bitwise.validator_count)}</span> Bitwise validators · <span class="mono">${pct(bitwise.validator_count / totalLido)}</span> of the comparable Lido pool · evaluation window <span class="mono">${windowLabel(w)}</span>`;
   }
 }
 
@@ -729,11 +792,14 @@ function renderRankChart() {
   const isLeader = attRank === 0;
   document.getElementById("rank-headline").innerHTML = isLeader
     ? `Bitwise leads ${sorted.length} comparable Lido operators by <em>${leadGap.toFixed(0)} bps</em>.`
-    : `Bitwise ranks <em>#${attRank + 1}</em> of ${sorted.length} on the <em>${w}</em> BeaconScore.`;
+    : `Bitwise ranks <em>#${attRank + 1}</em> of ${sorted.length} on the <em>${windowLabel(w)}</em> BeaconScore.`;
   document.getElementById("rank-deck").textContent =
-    `${sorted.length} fully-active Lido sub-entity operators ranked by ${w} BeaconScore total. Axis truncated at ${(axisLo * 100).toFixed(2)}% to make the ${totalSpread.toFixed(0)}-bps spread legible.`;
+    `${sorted.length} fully-active Lido sub-entity operators ranked by ${windowLabel(w)} BeaconScore total. Axis truncated at ${(axisLo * 100).toFixed(2)}% to make the ${totalSpread.toFixed(0)}-bps spread legible.`;
   document.getElementById("rank-source").innerHTML =
-    `Source · beaconcha.in v2 · <code>POST /api/v2/ethereum/validators/performance-aggregate</code> · evaluation window <span class="mono">${w}</span>.`;
+    `Source · beaconcha.in v2 · <code>POST /api/v2/ethereum/validators/performance-aggregate</code> · evaluation window <span class="mono">${windowLabel(w)}</span>.` +
+    (w === "all_time"
+      ? ` <strong>All-time is "since validator activation," not a shared window</strong> — each operator's all-time span starts on a different date (some 2+ years apart), so this ranking isn't comparing identical periods.`
+      : "");
 }
 
 
@@ -1615,12 +1681,22 @@ function niceQuarterMax(v) {
   return Math.ceil(target / 4) * 4;
 }
 
+// Mean/median of `getter(r)` across `rows`, skipping nulls.
+function meanOf(rows, getter) {
+  const vals = rows.map(getter).filter(v => v != null);
+  return vals.length ? vals.reduce((s, v) => s + v, 0) / vals.length : null;
+}
+function medianOf(rows, getter) {
+  const vals = rows.map(getter).filter(v => v != null);
+  return vals.length ? median(vals) : null;
+}
+
 function buildDeckBarChart(svg, opts) {
   if (!svg) return;
   const {
     series, tickFmt, truncate, width = 480, height = 300,
     showValues = false, nameFontSize = 10, valueFontSize = 13,
-    axisFontSize = 11,
+    axisFontSize = 11, extraClass = "",
   } = opts;
   const margin = { top: showValues ? 34 : 16, right: 16, bottom: 42, left: 58 };
   const chartW = width - margin.left - margin.right;
@@ -1656,14 +1732,15 @@ function buildDeckBarChart(svg, opts) {
     const barX = cx - barW / 2;
     const barY = y(s.value);
     const barH = Math.max(1, margin.top + chartH - barY);
-    const barCls = s.isBw ? "bar-accent" : "bar-inst";
-    const labelCls = s.isBw ? "accent" : "inst";
+    const labelCls = s.cls || (s.isBw ? "accent" : "inst");
+    const barCls = s.cls ? `bar-${s.cls === "accent" ? "accent" : s.cls}` : (s.isBw ? "bar-accent" : "bar-inst");
     const valueSvg = showValues
       ? `<text class="row-value ${labelCls}" x="${cx.toFixed(1)}" y="${(barY - 10).toFixed(1)}" text-anchor="middle" style="font-size:${valueFontSize}px; font-weight:600">${tickFmt(s.value)}</text>`
       : "";
+    const sinceSuffix = s.sinceTs != null ? ` · since ${fmtDate(s.sinceTs)}` : "";
     return `
       <rect class="bar ${barCls}" x="${barX.toFixed(1)}" y="${barY.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="2">
-        <title>${escapeHtml(s.name)} · ${tickFmt(s.value)}</title>
+        <title>${escapeHtml(s.name)} · ${tickFmt(s.value)}${sinceSuffix}</title>
       </rect>
       ${valueSvg}
       <text class="row-label ${labelCls}" x="${cx.toFixed(1)}" y="${margin.top + chartH + 20}" text-anchor="middle" style="font-size:${nameFontSize}px; font-weight:600">${escapeHtml(s.name)}</text>
@@ -1671,7 +1748,7 @@ function buildDeckBarChart(svg, opts) {
   }).join("");
 
   svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-  svg.setAttribute("class", "chart-svg");
+  svg.setAttribute("class", `chart-svg${extraClass ? " " + extraClass : ""}`);
   svg.innerHTML = `
     ${gridSvg}
     <line class="axis-line" x1="${margin.left}" y1="${margin.top + chartH}" x2="${width - margin.right}" y2="${margin.top + chartH}" />
@@ -1689,9 +1766,20 @@ function renderDeck() {
   const w = STATE.window;
   const rows = STATE.lido[w];
   const pool = deckPool(rows);
+  const peers = comparable(rows);        // full comparable Lido population — median reference
+  const instRows = instPeerRows(rows);   // the five named institutional peers — mean reference
 
   const winEl = document.getElementById("deck-window");
-  if (winEl) winEl.textContent = w;
+  if (winEl) winEl.textContent = windowLabel(w);
+
+  // all_time is "since validator activation," which differs per operator —
+  // NOT a shared window like 7d/30d/90d. Some operators' all_time spans
+  // 2+ years longer than others' (and may include pre-Merge history), so
+  // head-to-head all_time comparisons here aren't apples-to-apples. Surface
+  // each bar's actual start date (tooltip) and a visible caveat banner.
+  const isAllTime = w === "all_time";
+  const caveatEl = document.getElementById("deck-alltime-caveat");
+  if (caveatEl) caveatEl.hidden = !isAllTime;
 
   // ----- Overall performance (BeaconScore total), descending — hero chart -----
   const beaconscoreSeries = pool
@@ -1699,10 +1787,12 @@ function renderDeck() {
       name: display(r.sub_entity),
       isBw: r.sub_entity === ATTESTANT_KEY,
       value: r.beaconscore_total,
+      sinceTs: isAllTime ? r.ts_start : null,
     }))
     .filter(s => s.value != null)
     .sort((a, b) => b.value - a.value);
 
+  const bsGetter = r => r.beaconscore_total;
   buildDeckBarChart(hostBS, {
     series: beaconscoreSeries,
     tickFmt: v => (v * 100).toFixed(3) + "%",
@@ -1719,32 +1809,34 @@ function renderDeck() {
   const bsHead = document.getElementById("deck-beaconscore-headline");
   if (bsHead) {
     bsHead.innerHTML = bwBsRank === 1
-      ? `Bitwise leads all ${beaconscoreSeries.length} named institutional peers on ${w} BeaconScore total.`
-      : `Bitwise ranks <em>#${bwBsRank}</em> of ${beaconscoreSeries.length} on ${w} BeaconScore total among named institutional peers.`;
+      ? `Bitwise leads all ${beaconscoreSeries.length} named institutional peers on ${windowLabel(w)} BeaconScore total.`
+      : `Bitwise ranks <em>#${bwBsRank}</em> of ${beaconscoreSeries.length} on ${windowLabel(w)} BeaconScore total among named institutional peers.`;
   }
 
-  // ----- Average uptime (attestation-inclusion rate), descending -----
-  const uptimeSeries = pool
+  // ----- Missed attestations, ascending (fewer is better) -----
+  const missedAttSeries = pool
     .map(r => ({
       name: display(r.sub_entity),
       isBw: r.sub_entity === ATTESTANT_KEY,
-      value: r.att_assigned ? r.att_included / r.att_assigned : null,
+      value: r.att_missed,
+      sinceTs: isAllTime ? r.ts_start : null,
     }))
     .filter(s => s.value != null)
-    .sort((a, b) => b.value - a.value);
+    .sort((a, b) => a.value - b.value);
 
+  const missedAttGetter = r => r.att_missed;
   buildDeckBarChart(hostU, {
-    series: uptimeSeries,
-    tickFmt: v => (v * 100).toFixed(3) + "%",
-    truncate: true,
+    series: missedAttSeries,
+    tickFmt: v => num(Math.round(v)),
+    truncate: false,
   });
 
-  const bwUptimeRank = uptimeSeries.findIndex(s => s.isBw) + 1;
+  const bwMissedAttRank = missedAttSeries.findIndex(s => s.isBw) + 1;
   const uptimeHead = document.getElementById("deck-uptime-headline");
   if (uptimeHead) {
-    uptimeHead.innerHTML = bwUptimeRank === 1
-      ? `Bitwise leads all ${uptimeSeries.length} named institutional peers on ${w} attestation uptime.`
-      : `Bitwise ranks <em>#${bwUptimeRank}</em> of ${uptimeSeries.length} on ${w} attestation uptime among named institutional peers.`;
+    uptimeHead.innerHTML = bwMissedAttRank === 1
+      ? `Bitwise has the fewest missed attestations of all ${missedAttSeries.length} named institutional peers over ${windowLabel(w)}.`
+      : `Bitwise ranks <em>#${bwMissedAttRank}</em> of ${missedAttSeries.length} on ${windowLabel(w)} missed attestations among named institutional peers (fewer is better).`;
   }
 
   // ----- Missed proposals, ascending (fewer is better) -----
@@ -1753,10 +1845,12 @@ function renderDeck() {
       name: display(r.sub_entity),
       isBw: r.sub_entity === ATTESTANT_KEY,
       value: r.prop_missed,
+      sinceTs: isAllTime ? r.ts_start : null,
     }))
     .filter(s => s.value != null)
     .sort((a, b) => a.value - b.value);
 
+  const missedGetter = r => r.prop_missed;
   buildDeckBarChart(hostM, {
     series: missedSeries,
     tickFmt: v => num(Math.round(v)),
@@ -1767,8 +1861,8 @@ function renderDeck() {
   const missedHead = document.getElementById("deck-missed-headline");
   if (missedHead) {
     missedHead.innerHTML = bwMissedRank === 1
-      ? `Bitwise has the fewest missed proposals of all ${missedSeries.length} named institutional peers over ${w}.`
-      : `Bitwise ranks <em>#${bwMissedRank}</em> of ${missedSeries.length} on ${w} missed proposals among named institutional peers (fewer is better).`;
+      ? `Bitwise has the fewest missed proposals of all ${missedSeries.length} named institutional peers over ${windowLabel(w)}.`
+      : `Bitwise ranks <em>#${bwMissedRank}</em> of ${missedSeries.length} on ${windowLabel(w)} missed proposals among named institutional peers (fewer is better).`;
   }
 
   // ----- Sync committee success rate, descending -----
@@ -1777,10 +1871,12 @@ function renderDeck() {
       name: display(r.sub_entity),
       isBw: r.sub_entity === ATTESTANT_KEY,
       value: r.sync_assigned ? r.sync_successful / r.sync_assigned : null,
+      sinceTs: isAllTime ? r.ts_start : null,
     }))
     .filter(s => s.value != null)
     .sort((a, b) => b.value - a.value);
 
+  const syncGetter = r => r.sync_assigned ? r.sync_successful / r.sync_assigned : null;
   buildDeckBarChart(hostSy, {
     series: syncSeries,
     tickFmt: v => (v * 100).toFixed(2) + "%",
@@ -1791,15 +1887,265 @@ function renderDeck() {
   const syncHead = document.getElementById("deck-sync-headline");
   if (syncHead) {
     syncHead.innerHTML = bwSyncRank === 1
-      ? `Bitwise leads all ${syncSeries.length} named institutional peers on ${w} sync committee success.`
-      : `Bitwise ranks <em>#${bwSyncRank}</em> of ${syncSeries.length} on ${w} sync committee success among named institutional peers.`;
+      ? `Bitwise leads all ${syncSeries.length} named institutional peers on ${windowLabel(w)} sync committee success.`
+      : `Bitwise ranks <em>#${bwSyncRank}</em> of ${syncSeries.length} on ${windowLabel(w)} sync committee success among named institutional peers.`;
+  }
+
+  // ----- Comparison charts — Bitwise vs Institutional mean vs Lido median -----
+  // Three-bar charts, one per metric, distinct from the per-operator ranked
+  // bars above: institutional peers collapse to their mean (small curated
+  // set), the full comparable-Lido population collapses to its median
+  // (resists skew from long-tail operators) — same convention as the
+  // Ranking tab's reference lines.
+  function cmpSeries(getter, bwVal) {
+    return [
+      { name: "Bitwise", cls: "accent", value: bwVal },
+      { name: "Institutional mean", cls: "inst", value: meanOf(instRows, getter) },
+      { name: "Lido median", cls: "mid", value: medianOf(peers, getter) },
+    ].filter(s => s.value != null);
+  }
+
+  const bwRow = bitwiseRow(rows);
+  const hostCmpBS = document.getElementById("deck-cmp-beaconscore-chart");
+  if (hostCmpBS && bwRow) {
+    buildDeckBarChart(hostCmpBS, {
+      series: cmpSeries(bsGetter, bwRow.beaconscore_total),
+      tickFmt: v => (v * 100).toFixed(3) + "%",
+      truncate: true,
+      showValues: true,
+      extraClass: "cmp-chart",
+    });
+  }
+
+  const hostCmpUptime = document.getElementById("deck-cmp-uptime-chart");
+  if (hostCmpUptime && bwRow) {
+    buildDeckBarChart(hostCmpUptime, {
+      series: cmpSeries(missedAttGetter, missedAttGetter(bwRow)),
+      tickFmt: v => num(Math.round(v)),
+      truncate: false,
+      showValues: true,
+      extraClass: "cmp-chart",
+    });
+  }
+
+  const hostCmpMissed = document.getElementById("deck-cmp-missed-chart");
+  if (hostCmpMissed && bwRow) {
+    buildDeckBarChart(hostCmpMissed, {
+      series: cmpSeries(missedGetter, missedGetter(bwRow)),
+      tickFmt: v => num(Math.round(v)),
+      truncate: false,
+      showValues: true,
+      extraClass: "cmp-chart",
+    });
+  }
+
+  const hostCmpSync = document.getElementById("deck-cmp-sync-chart");
+  if (hostCmpSync && bwRow) {
+    buildDeckBarChart(hostCmpSync, {
+      series: cmpSeries(syncGetter, syncGetter(bwRow)),
+      tickFmt: v => (v * 100).toFixed(2) + "%",
+      truncate: true,
+      showValues: true,
+      extraClass: "cmp-chart",
+    });
   }
 
   const sourceEl = document.getElementById("deck-source");
   if (sourceEl) {
     sourceEl.innerHTML =
-      `Source · beaconcha.in v2 · <code>POST /api/v2/ethereum/validators/performance-aggregate</code> · evaluation window <span class="mono">${w}</span>. ` +
-      `"Uptime" is proxied by attestation-inclusion rate (att_included / att_assigned) — beaconcha.in has no separate uptime metric, unlike the Rated.net methodology used in the printed BOS deck, so absolute values and ranks won't match that slide.`;
+      `Source · beaconcha.in v2 · <code>POST /api/v2/ethereum/validators/performance-aggregate</code> · evaluation window <span class="mono">${windowLabel(w)}</span>. ` +
+      `"Missed attestations" (att_missed) counts assigned duties the validator didn't vote on at all — a duty-completion measure, not a reward-correctness one, so absolute values and ranks won't match the Rated.net-based uptime metric used in the printed BOS deck. ` +
+      `The comparison charts collapse institutional peers to their <strong>mean</strong> (small curated set) and the full comparable-Lido population to its <strong>median</strong> (resists skew from long-tail operators) — same convention as the Ranking tab.` +
+      (isAllTime
+        ? ` <strong>all_time is "since validator activation," not a shared window</strong> — each operator's bar covers a different start date (hover a bar to see it), so all_time comparisons here are not apples-to-apples the way 7d/30d/90d are.`
+        : "");
+  }
+}
+
+// ============================================================
+//  Trends tab — weekly time series, 2025 through H1 2026
+// ============================================================
+
+const trendsTooltip = (() => {
+  let el = null;
+  return () => {
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "trend-tooltip";
+      document.body.appendChild(el);
+    }
+    return el;
+  };
+})();
+
+function buildTrendChart(svg, metric, opts) {
+  if (!svg) return;
+  const rows = STATE.trends[metric.key];
+  if (!rows || !rows.length) return;
+
+  const width = opts.width || 720;
+  const height = opts.height || 260;
+  const margin = { top: 14, right: 54, bottom: 22, left: 46 };
+  const chartW = width - margin.left - margin.right;
+  const chartH = height - margin.top - margin.bottom;
+
+  const allVals = [];
+  rows.forEach(r => TRENDS_SERIES.forEach(s => { if (r[s.key] != null) allVals.push(r[s.key]); }));
+  let vMin = Math.min(...allVals), vMax = Math.max(...allVals);
+  const span = (vMax - vMin) || 1;
+  vMin -= span * 0.12;
+  vMax += span * 0.12;
+
+  const n = rows.length;
+  const x = i => margin.left + (n === 1 ? 0 : (chartW * i) / (n - 1));
+  const y = v => margin.top + chartH - ((v - vMin) / (vMax - vMin)) * chartH;
+
+  const ticks = 4;
+  let gridSvg = "";
+  for (let i = 0; i <= ticks; i++) {
+    const v = vMin + ((vMax - vMin) * i) / ticks;
+    const ty = y(v);
+    gridSvg += `<line class="t-grid" x1="${margin.left}" x2="${width - margin.right}" y1="${ty.toFixed(1)}" y2="${ty.toFixed(1)}" />
+                <text class="t-axis-label" x="${margin.left - 6}" y="${(ty + 3).toFixed(1)}" text-anchor="end">${metric.fmt(v)}</text>`;
+  }
+
+  // Week labels — first, ~middle, last only (avoid clutter across 78 points).
+  const labelIdxs = [0, Math.floor((n - 1) / 2), n - 1];
+  let weekLabelSvg = "";
+  labelIdxs.forEach(i => {
+    weekLabelSvg += `<text class="t-week-label" x="${x(i).toFixed(1)}" y="${height - 4}" text-anchor="${i === 0 ? "start" : i === n - 1 ? "end" : "middle"}">${rows[i].week_start}</text>`;
+  });
+
+  const dotFillFor = cls => cls === "bitwise" ? "var(--chart-bar-accent)" : cls === "inst" ? "var(--peer-deep)" : "var(--chart-axis)";
+
+  let linesSvg = "";
+  let endLabelsSvg = "";
+  TRENDS_SERIES.forEach(s => {
+    const pts = rows.map((r, i) => (r[s.key] != null ? [x(i), y(r[s.key])] : null)).filter(Boolean);
+    if (!pts.length) return;
+    const d = pts.map((p, i) => (i === 0 ? "M" : "L") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+    linesSvg += `<path class="t-line ${s.cls}" d="${d}" />`;
+
+    const last = pts[pts.length - 1];
+    const lastVal = rows[rows.length - 1][s.key];
+    if (lastVal != null) {
+      endLabelsSvg += `
+        <circle class="t-end-dot" cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" fill="${dotFillFor(s.cls)}" />
+        <text class="t-end-label ${s.cls}" x="${(last[0] + 6).toFixed(1)}" y="${(last[1] + 3.5).toFixed(1)}">${metric.fmt(lastVal)}</text>
+      `;
+    }
+  });
+
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  svg.setAttribute("class", "trend-svg");
+  svg.innerHTML = `
+    ${gridSvg}
+    ${weekLabelSvg}
+    ${linesSvg}
+    ${endLabelsSvg}
+    <line class="t-crosshair" x1="0" x2="0" y1="${margin.top}" y2="${margin.top + chartH}" />
+    <g class="t-hover-dots">
+      ${TRENDS_SERIES.map(s => `<circle class="t-hover-dot" r="3.5" fill="${dotFillFor(s.cls)}" />`).join("")}
+    </g>
+    <rect class="t-hover-rect" x="${margin.left}" y="${margin.top}" width="${chartW}" height="${chartH}" />
+  `;
+
+  const crosshair = svg.querySelector(".t-crosshair");
+  const hoverDots = svg.querySelectorAll(".t-hover-dot");
+  const hoverRect = svg.querySelector(".t-hover-rect");
+  const tooltip = trendsTooltip();
+
+  hoverRect.addEventListener("mousemove", (e) => {
+    const bbox = svg.getBoundingClientRect();
+    const svgX = ((e.clientX - bbox.left) / bbox.width) * width;
+    const i = Math.max(0, Math.min(n - 1, Math.round(((svgX - margin.left) / chartW) * (n - 1))));
+    const row = rows[i];
+    const cx = x(i);
+
+    crosshair.setAttribute("x1", cx.toFixed(1));
+    crosshair.setAttribute("x2", cx.toFixed(1));
+    crosshair.style.opacity = 1;
+
+    hoverDots.forEach((dot, si) => {
+      const s = TRENDS_SERIES[si];
+      const v = row[s.key];
+      if (v == null) { dot.style.opacity = 0; return; }
+      dot.setAttribute("cx", cx.toFixed(1));
+      dot.setAttribute("cy", y(v).toFixed(1));
+      dot.style.opacity = 1;
+    });
+
+    const rowsHtml = TRENDS_SERIES.map(s => {
+      const v = row[s.key];
+      const colorVar = s.cls === "bitwise" ? "var(--brand-4)" : s.cls === "inst" ? "var(--peer)" : "var(--slate-9)";
+      return `<div class="tt-row"><span><span class="tt-swatch" style="background:${colorVar}"></span>${s.label}</span><span>${v != null ? metric.fmt(v) : "—"}</span></div>`;
+    }).join("");
+    tooltip.innerHTML = `<span class="tt-date">${row.week_start} – ${row.week_end}</span>${rowsHtml}`;
+    tooltip.style.left = e.clientX + "px";
+    tooltip.style.top = (bbox.top - 8) + "px";
+    tooltip.classList.add("show");
+  });
+  hoverRect.addEventListener("mouseleave", () => {
+    crosshair.style.opacity = 0;
+    hoverDots.forEach(d => d.style.opacity = 0);
+    tooltip.classList.remove("show");
+  });
+}
+
+function renderTrends() {
+  const heroHost = document.getElementById("trends-hero-chart");
+  const gridHost = document.getElementById("trends-grid");
+  if (!heroHost && !gridHost) return;
+
+  const heroMetric = TRENDS_METRICS.find(m => m.hero);
+  const heroRows = STATE.trends[heroMetric.key];
+  if (heroHost && heroRows && heroRows.length) {
+    buildTrendChart(heroHost, heroMetric, { width: 1180, height: 320 });
+
+    const last = heroRows[heroRows.length - 1];
+    const first = heroRows[0];
+    const setStat = (id, value, foot, cls) => {
+      const vEl = document.getElementById(id);
+      const fEl = document.getElementById(id + "-foot");
+      if (vEl) vEl.innerHTML = value;
+      if (fEl) { fEl.textContent = foot; fEl.className = "th-foot" + (cls ? " " + cls : ""); }
+    };
+    if (last.Bitwise != null) {
+      setStat("trends-stat-bitwise", (last.Bitwise * 100).toFixed(3) + '<span class="unit">%</span>', `as of week of ${last.week_start}`);
+    }
+    if (last.Bitwise != null && last.Lido_mean != null) {
+      const deltaBps = (last.Bitwise - last.Lido_mean) * 10000;
+      setStat("trends-stat-vs-lido", (deltaBps >= 0 ? "+" : "−") + Math.abs(deltaBps).toFixed(0) + '<span class="unit">bps</span>', "vs Lido mean, latest week", deltaBps >= 0 ? "pos" : "neg");
+    }
+    if (last.Bitwise != null && last.Institutional_mean != null) {
+      const deltaBps = (last.Bitwise - last.Institutional_mean) * 10000;
+      setStat("trends-stat-vs-inst", (deltaBps >= 0 ? "+" : "−") + Math.abs(deltaBps).toFixed(0) + '<span class="unit">bps</span>', "vs institutional mean, latest week", deltaBps >= 0 ? "pos" : "neg");
+    }
+    if (first.Bitwise != null && last.Bitwise != null) {
+      const deltaBps = (last.Bitwise - first.Bitwise) * 10000;
+      setStat("trends-stat-change", (deltaBps >= 0 ? "+" : "−") + Math.abs(deltaBps).toFixed(0) + '<span class="unit">bps</span>', `since week of ${first.week_start}`, deltaBps >= 0 ? "pos" : "neg");
+    }
+  }
+
+  if (gridHost) {
+    const smallMetrics = TRENDS_METRICS.filter(m => !m.hero);
+    gridHost.innerHTML = smallMetrics.map(m => `
+      <div class="trend-card">
+        <div class="trend-card-head">
+          <h3>${m.label}</h3>
+          <span class="unit">${m.unit}</span>
+        </div>
+        <svg id="trend-chart-${m.key}" class="trend-svg"></svg>
+        <div class="trend-legend">
+          <span class="tl-item"><span class="tl-swatch" style="background:var(--chart-bar-accent)"></span>Bitwise</span>
+          <span class="tl-item"><span class="tl-swatch" style="background:var(--chart-axis)"></span>Lido mean</span>
+          <span class="tl-item"><span class="tl-swatch" style="background:var(--peer-deep)"></span>Institutional mean</span>
+        </div>
+      </div>
+    `).join("");
+    smallMetrics.forEach(m => {
+      buildTrendChart(document.getElementById(`trend-chart-${m.key}`), m, { width: 620, height: 300 });
+    });
   }
 }
 
@@ -2238,13 +2584,12 @@ function renderMatrix() {
 //  Wiring
 // ============================================================
 function wireWindow() {
-  document.querySelectorAll(".window-switch button").forEach(b => {
-    b.addEventListener("click", () => {
-      STATE.window = b.dataset.window;
-      document.querySelectorAll(".window-switch button")
-        .forEach(x => x.classList.toggle("active", x.dataset.window === STATE.window));
-      render();
-    });
+  const sel = document.getElementById("window-select");
+  if (!sel) return;
+  sel.value = STATE.window;
+  sel.addEventListener("change", () => {
+    STATE.window = sel.value;
+    render();
   });
 }
 function wireToolbar() {
@@ -2297,7 +2642,7 @@ function wireTheme() {
 function wireTabs() {
   const tabFromHash = () => {
     const h = (location.hash || "").replace(/^#/, "");
-    return ["home", "kpis", "ranking", "radar", "duties", "heatmap", "distribution", "operators", "deck", "methodology"].includes(h) ? h : "home";
+    return ["home", "kpis", "ranking", "radar", "duties", "heatmap", "distribution", "operators", "deck", "trends", "methodology"].includes(h) ? h : "home";
   };
   const apply = () => {
     const t = tabFromHash();

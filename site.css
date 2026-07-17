@@ -117,6 +117,13 @@ table { border-collapse: collapse; }
   --chart-spotlight:  hsla(146, 88%, 22%, 0.07);
   --chart-grid:       var(--slate-4);
   --chart-axis:       var(--slate-9);
+
+  /* Named-institutional-peer categorical set — validated (light), 6-slot set incl. Bitwise green */
+  --np-p2p:         #2a78d6;
+  --np-figment:     #eda100;
+  --np-blockdaemon: #4a3aa7;
+  --np-galaxy:      #e34948;
+  --np-twinstake:   #e87ba4;
 }
 
 /* DARK theme — bespoke values, not just inverted (per DARK-MODE.md) */
@@ -167,6 +174,13 @@ table { border-collapse: collapse; }
   --chart-spotlight:  hsla(146, 69%, 54%, 0.10);
   --chart-grid:       var(--slate-4);
   --chart-axis:       var(--slate-9);
+
+  /* Named-institutional-peer categorical set — validated (dark, OKLCH L 0.48-0.67 band) */
+  --np-p2p:         #3987e5;
+  --np-figment:     #c98500;
+  --np-blockdaemon: #9085e9;
+  --np-galaxy:      #e66767;
+  --np-twinstake:   #d55181;
 }
 
 /* ----- Page chrome ----- */
@@ -3940,17 +3954,17 @@ table.full-table tbody tr.inst-member-row td:first-child {
 .trend-svg .t-week-label { fill: var(--text-faint); font-size: 10px; font-family: var(--mono); }
 
 .trend-svg .t-line { fill: none; stroke-width: 2.25; }
-.trend-svg .t-line.bitwise { stroke: var(--chart-bar-accent); stroke-width: 2.75; }
-.trend-svg .t-line.lido    { stroke: var(--chart-axis); }
-.trend-svg .t-line.inst    { stroke: var(--peer-deep); }
-.theme-dark .trend-svg .t-line.inst { stroke: var(--peer); }
+.trend-svg .t-line-emph { stroke-width: 3; }
 
 .trend-svg .t-end-dot { r: 3.5; }
 .trend-svg .t-end-label { font-family: var(--mono); font-size: 11px; font-weight: 600; }
-.trend-svg .t-end-label.bitwise { fill: var(--chart-bar-accent); }
-.trend-svg .t-end-label.lido    { fill: var(--text-muted); }
-.trend-svg .t-end-label.inst    { fill: var(--peer-deep); }
-.theme-dark .trend-svg .t-end-label.inst { fill: var(--peer); }
+
+/* Recommended Charts tab — full-width, larger cards */
+.rec-card { padding: 1.75rem 1.75rem 1.4rem; }
+.rec-card .trend-card-head h3 { font-size: 1.1875rem; }
+.rec-card .trend-card-head .unit { font-size: 0.875rem; }
+.rec-card .trend-legend { font-size: 0.875rem; gap: 1.5rem; }
+.recommended-grid { display: flex; flex-direction: column; gap: 1.75rem; }
 
 .trend-svg .t-crosshair { stroke: var(--border-strong); stroke-width: 1; pointer-events: none; opacity: 0; }
 .trend-svg .t-hover-dot { pointer-events: none; opacity: 0; }

@@ -42,9 +42,9 @@ const TRENDS_METRICS = [
   { key: "avg_inclusion_delay",     file: "data/weekly_bitwise_vs_averages_avg_inclusion_delay.csv",     label: "Avg inclusion delay",           unit: "slots · lower is better",         fmt: v => v.toFixed(4) },
 ];
 const TRENDS_SERIES = [
-  { key: "Bitwise",            label: "Bitwise",             cls: "bitwise" },
-  { key: "Lido_mean",          label: "Lido mean",           cls: "lido" },
-  { key: "Institutional_mean", label: "Institutional mean",  cls: "inst" },
+  { key: "Bitwise",            label: "Bitwise",             color: "var(--chart-bar-accent)", emphasize: true },
+  { key: "Lido_mean",          label: "Lido mean",           color: "var(--chart-axis)" },
+  { key: "Institutional_mean", label: "Institutional mean",  color: "var(--peer-deep)" },
 ];
 
 const COUNTER_FIELDS = [
@@ -62,13 +62,13 @@ const MEAN_FIELDS = [
 ];
 
 const STATE = {
-  window: "90d",
+  window: "2025_H1_2026",
   tab: "home",
   lido:    { "7d": null, "30d": null, "90d": null, "all_time": null,
              "2025": null, "Q1_2026": null, "Q2_2026": null, "H1_2026": null, "2025_H1_2026": null },
   network: { "7d": null, "30d": null, "90d": null, "all_time": null,
              "2025": null, "Q1_2026": null, "Q2_2026": null, "H1_2026": null, "2025_H1_2026": null },
-  trends: {},   // metric key -> parsed weekly rows
+  trends: {},        // metric key -> parsed weekly rows (Bitwise vs Lido mean vs Institutional mean)
   sortKey: "beaconscore_total",
   sortDir: "desc",
   showExcluded: false,
@@ -320,6 +320,7 @@ function render() {
   renderDistribution();
   renderDeck();
   renderTrends();
+  renderRecommendedCharts();
   // Compare tab — multi-panel dashboard
   renderCompareKpis();
   renderCompareDutyCards();
@@ -1950,6 +1951,26 @@ function renderDeck() {
     });
   }
 
+  // ----- Recommended tab — bigger renders of the same missed-attestations /
+  // missed-blocks bar charts above, reusing the same series computed for Deck. -----
+  const recBarOpts = { width: 1180, height: 380, showValues: true, nameFontSize: 13, valueFontSize: 15, axisFontSize: 12 };
+  const hostRecAttPeers = document.getElementById("rec-bar-att-peers");
+  if (hostRecAttPeers) {
+    buildDeckBarChart(hostRecAttPeers, { series: missedAttSeries, tickFmt: v => num(Math.round(v)), truncate: false, ...recBarOpts });
+  }
+  const hostRecBlocksPeers = document.getElementById("rec-bar-blocks-peers");
+  if (hostRecBlocksPeers) {
+    buildDeckBarChart(hostRecBlocksPeers, { series: missedSeries, tickFmt: v => num(Math.round(v)), truncate: false, ...recBarOpts });
+  }
+  const hostRecAttMeans = document.getElementById("rec-bar-att-means");
+  if (hostRecAttMeans && bwRow) {
+    buildDeckBarChart(hostRecAttMeans, { series: cmpSeries(missedAttGetter, missedAttGetter(bwRow)), tickFmt: v => num(Math.round(v)), truncate: false, extraClass: "cmp-chart", ...recBarOpts });
+  }
+  const hostRecBlocksMeans = document.getElementById("rec-bar-blocks-means");
+  if (hostRecBlocksMeans && bwRow) {
+    buildDeckBarChart(hostRecBlocksMeans, { series: cmpSeries(missedGetter, missedGetter(bwRow)), tickFmt: v => num(Math.round(v)), truncate: false, extraClass: "cmp-chart", ...recBarOpts });
+  }
+
   const sourceEl = document.getElementById("deck-source");
   if (sourceEl) {
     sourceEl.innerHTML =
@@ -1978,19 +1999,18 @@ const trendsTooltip = (() => {
   };
 })();
 
-function buildTrendChart(svg, metric, opts) {
-  if (!svg) return;
-  const rows = STATE.trends[metric.key];
-  if (!rows || !rows.length) return;
+// Generic multi-series weekly line chart with hover crosshair + tooltip.
+// `series` items: { key, label, color (css value/var), emphasize?: bool }.
+// `rows` items need week_start/week_end plus one field per series key.
+function buildTrendChart(svg, { rows, series, fmt, width = 720, height = 260, tooltipTitleColor }) {
+  if (!svg || !rows || !rows.length) return;
 
-  const width = opts.width || 720;
-  const height = opts.height || 260;
   const margin = { top: 14, right: 54, bottom: 22, left: 46 };
   const chartW = width - margin.left - margin.right;
   const chartH = height - margin.top - margin.bottom;
 
   const allVals = [];
-  rows.forEach(r => TRENDS_SERIES.forEach(s => { if (r[s.key] != null) allVals.push(r[s.key]); }));
+  rows.forEach(r => series.forEach(s => { if (r[s.key] != null) allVals.push(r[s.key]); }));
   let vMin = Math.min(...allVals), vMax = Math.max(...allVals);
   const span = (vMax - vMin) || 1;
   vMin -= span * 0.12;
@@ -2006,7 +2026,7 @@ function buildTrendChart(svg, metric, opts) {
     const v = vMin + ((vMax - vMin) * i) / ticks;
     const ty = y(v);
     gridSvg += `<line class="t-grid" x1="${margin.left}" x2="${width - margin.right}" y1="${ty.toFixed(1)}" y2="${ty.toFixed(1)}" />
-                <text class="t-axis-label" x="${margin.left - 6}" y="${(ty + 3).toFixed(1)}" text-anchor="end">${metric.fmt(v)}</text>`;
+                <text class="t-axis-label" x="${margin.left - 6}" y="${(ty + 3).toFixed(1)}" text-anchor="end">${fmt(v)}</text>`;
   }
 
   // Week labels — first, ~middle, last only (avoid clutter across 78 points).
@@ -2016,22 +2036,20 @@ function buildTrendChart(svg, metric, opts) {
     weekLabelSvg += `<text class="t-week-label" x="${x(i).toFixed(1)}" y="${height - 4}" text-anchor="${i === 0 ? "start" : i === n - 1 ? "end" : "middle"}">${rows[i].week_start}</text>`;
   });
 
-  const dotFillFor = cls => cls === "bitwise" ? "var(--chart-bar-accent)" : cls === "inst" ? "var(--peer-deep)" : "var(--chart-axis)";
-
   let linesSvg = "";
   let endLabelsSvg = "";
-  TRENDS_SERIES.forEach(s => {
+  series.forEach(s => {
     const pts = rows.map((r, i) => (r[s.key] != null ? [x(i), y(r[s.key])] : null)).filter(Boolean);
     if (!pts.length) return;
     const d = pts.map((p, i) => (i === 0 ? "M" : "L") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
-    linesSvg += `<path class="t-line ${s.cls}" d="${d}" />`;
+    linesSvg += `<path class="t-line${s.emphasize ? " t-line-emph" : ""}" stroke="${s.color}" d="${d}" />`;
 
     const last = pts[pts.length - 1];
     const lastVal = rows[rows.length - 1][s.key];
     if (lastVal != null) {
       endLabelsSvg += `
-        <circle class="t-end-dot" cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" fill="${dotFillFor(s.cls)}" />
-        <text class="t-end-label ${s.cls}" x="${(last[0] + 6).toFixed(1)}" y="${(last[1] + 3.5).toFixed(1)}">${metric.fmt(lastVal)}</text>
+        <circle class="t-end-dot" cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" fill="${s.color}" />
+        <text class="t-end-label" fill="${s.color}" x="${(last[0] + 6).toFixed(1)}" y="${(last[1] + 3.5).toFixed(1)}">${fmt(lastVal)}</text>
       `;
     }
   });
@@ -2045,7 +2063,7 @@ function buildTrendChart(svg, metric, opts) {
     ${endLabelsSvg}
     <line class="t-crosshair" x1="0" x2="0" y1="${margin.top}" y2="${margin.top + chartH}" />
     <g class="t-hover-dots">
-      ${TRENDS_SERIES.map(s => `<circle class="t-hover-dot" r="3.5" fill="${dotFillFor(s.cls)}" />`).join("")}
+      ${series.map(s => `<circle class="t-hover-dot" r="3.5" fill="${s.color}" />`).join("")}
     </g>
     <rect class="t-hover-rect" x="${margin.left}" y="${margin.top}" width="${chartW}" height="${chartH}" />
   `;
@@ -2067,7 +2085,7 @@ function buildTrendChart(svg, metric, opts) {
     crosshair.style.opacity = 1;
 
     hoverDots.forEach((dot, si) => {
-      const s = TRENDS_SERIES[si];
+      const s = series[si];
       const v = row[s.key];
       if (v == null) { dot.style.opacity = 0; return; }
       dot.setAttribute("cx", cx.toFixed(1));
@@ -2075,10 +2093,9 @@ function buildTrendChart(svg, metric, opts) {
       dot.style.opacity = 1;
     });
 
-    const rowsHtml = TRENDS_SERIES.map(s => {
+    const rowsHtml = series.map(s => {
       const v = row[s.key];
-      const colorVar = s.cls === "bitwise" ? "var(--brand-4)" : s.cls === "inst" ? "var(--peer)" : "var(--slate-9)";
-      return `<div class="tt-row"><span><span class="tt-swatch" style="background:${colorVar}"></span>${s.label}</span><span>${v != null ? metric.fmt(v) : "—"}</span></div>`;
+      return `<div class="tt-row"><span><span class="tt-swatch" style="background:${s.color}"></span>${s.label}</span><span>${v != null ? fmt(v) : "—"}</span></div>`;
     }).join("");
     tooltip.innerHTML = `<span class="tt-date">${row.week_start} – ${row.week_end}</span>${rowsHtml}`;
     tooltip.style.left = e.clientX + "px";
@@ -2100,7 +2117,7 @@ function renderTrends() {
   const heroMetric = TRENDS_METRICS.find(m => m.hero);
   const heroRows = STATE.trends[heroMetric.key];
   if (heroHost && heroRows && heroRows.length) {
-    buildTrendChart(heroHost, heroMetric, { width: 1180, height: 320 });
+    buildTrendChart(heroHost, { rows: heroRows, series: TRENDS_SERIES, fmt: heroMetric.fmt, width: 1180, height: 320 });
 
     const last = heroRows[heroRows.length - 1];
     const first = heroRows[0];
@@ -2144,9 +2161,25 @@ function renderTrends() {
       </div>
     `).join("");
     smallMetrics.forEach(m => {
-      buildTrendChart(document.getElementById(`trend-chart-${m.key}`), m, { width: 620, height: 300 });
+      buildTrendChart(document.getElementById(`trend-chart-${m.key}`), { rows: STATE.trends[m.key], series: TRENDS_SERIES, fmt: m.fmt, width: 620, height: 300 });
     });
   }
+}
+
+// ============================================================
+//  Recommended Charts tab — full-size, 5 charts total
+// ============================================================
+function renderRecommendedCharts() {
+  // The 4 bar charts (missed attestations / missed blocks, each vs named
+  // peers and vs means) are rendered by renderDeck() into this tab's hosts —
+  // same data, same buildDeckBarChart, just bigger. This function only
+  // handles the 5th chart: the BeaconScore line chart.
+  const host = document.getElementById("rec-chart-beaconscore");
+  if (!host) return;
+  const heroMetric = TRENDS_METRICS.find(m => m.key === "beaconscore_total");
+  const rows = STATE.trends[heroMetric.key];
+  if (!rows || !rows.length) return;
+  buildTrendChart(host, { rows, series: TRENDS_SERIES, fmt: heroMetric.fmt, width: 1180, height: 380 });
 }
 
 // ============================================================
@@ -2642,7 +2675,7 @@ function wireTheme() {
 function wireTabs() {
   const tabFromHash = () => {
     const h = (location.hash || "").replace(/^#/, "");
-    return ["home", "kpis", "ranking", "radar", "duties", "heatmap", "distribution", "operators", "deck", "trends", "methodology"].includes(h) ? h : "home";
+    return ["home", "kpis", "ranking", "radar", "duties", "heatmap", "distribution", "operators", "deck", "trends", "recommended", "methodology"].includes(h) ? h : "home";
   };
   const apply = () => {
     const t = tabFromHash();

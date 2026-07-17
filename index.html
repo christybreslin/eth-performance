@@ -39,6 +39,7 @@
         <li><a data-tab-link="operators"    href="#operators"    role="tab">Operators</a></li>
         <li><a data-tab-link="deck"         href="#deck"         role="tab">Deck</a></li>
         <li><a data-tab-link="trends"       href="#trends"       role="tab">Trends</a></li>
+        <li><a data-tab-link="recommended"  href="#recommended"  role="tab">Recommended</a></li>
         <li><a data-tab-link="methodology"  href="#methodology"  role="tab">Methodology</a></li>
       </ul>
 
@@ -47,7 +48,7 @@
           <optgroup label="Rolling">
             <option value="7d">7d</option>
             <option value="30d">30d</option>
-            <option value="90d" selected>90d</option>
+            <option value="90d">90d</option>
             <option value="all_time">All-time</option>
           </optgroup>
           <optgroup label="Calendar 2025–2026">
@@ -55,7 +56,7 @@
             <option value="Q1_2026">Q1 2026</option>
             <option value="Q2_2026">Q2 2026</option>
             <option value="H1_2026">H1 2026 (Q1+Q2)</option>
-            <option value="2025_H1_2026">2025–H1 2026</option>
+            <option value="2025_H1_2026" selected>2025–H1 2026</option>
           </optgroup>
         </select>
         <button class="theme-toggle" aria-label="Toggle dark mode">
@@ -82,7 +83,7 @@
       <div class="dash-status">
         <div class="dash-stat-pill">
           <span class="k">Window</span>
-          <span class="v" id="dash-window">90d</span>
+          <span class="v" id="dash-window">2025–H1 2026</span>
         </div>
         <div class="dash-stat-pill">
           <span class="k">Pop.</span>
@@ -405,7 +406,7 @@
 
           <header class="dash-head">
             <div class="dash-title-block">
-              <span class="kicker">Bitwise at a glance · <span id="deck-window">90d</span></span>
+              <span class="kicker">Bitwise at a glance · <span id="deck-window">2025–H1 2026</span></span>
               <h1 class="dash-title">Bitwise <em>vs.</em> named institutional peers</h1>
               <p class="ranking-deck">Blockdaemon, Galaxy, Figment, P2P.org, Twinstake — the same "Institutional peers" group used across this dashboard. Bars are sorted by value, so Bitwise lands wherever it actually ranks.</p>
             </div>
@@ -609,6 +610,103 @@
 
           <p class="ranking-source" style="margin-top:1.5rem;">
             Source · beaconcha.in v2 · <code>POST /api/v2/ethereum/validators/performance-aggregate</code> · one call per (week, operator), Unix-timestamp range selector. Missed-attestation/proposal and sync-success figures are rates (% of assigned duties), not raw counts, so the Lido mean is comparable across operators of very different validator-set sizes.
+          </p>
+
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================
+         #recommended  ·  5 full-size charts: 4 bar charts (missed
+         attestations + missed blocks, each vs named institutional peers
+         and vs Lido/institutional means — bigger renders of the Deck tab's
+         own bar charts, same data) plus 1 line chart (BeaconScore total
+         vs Lido/institutional means, weekly, chart only — no stat tiles).
+         ================================================================ -->
+    <div class="tab-pane" data-tab-content="recommended" role="tabpanel" hidden>
+      <section class="dashboard">
+        <div class="container">
+
+          <section class="dash-row" style="margin-top: clamp(1.5rem, 3vw, 2.5rem);">
+            <article class="dash-card">
+              <header class="dash-card-head">
+                <span class="kicker">Missed attestations · vs named institutional peers</span>
+                <div class="chart-legend">
+                  <span><span class="swatch bitwise"></span>Bitwise</span>
+                  <span><span class="swatch inst-chip"></span>Other institutional peers</span>
+                </div>
+              </header>
+              <div class="chart-host">
+                <svg id="rec-bar-att-peers" class="chart-svg" role="img" aria-label="Missed attestations by operator"></svg>
+              </div>
+            </article>
+          </section>
+
+          <section class="dash-row">
+            <article class="dash-card">
+              <header class="dash-card-head">
+                <span class="kicker">Missed attestations · vs Lido mean &amp; institutional mean</span>
+                <div class="chart-legend">
+                  <span><span class="swatch bitwise"></span>Bitwise</span>
+                  <span><span class="swatch inst-chip"></span>Institutional mean</span>
+                  <span><span class="swatch" style="background:var(--chart-bar)"></span>Lido median</span>
+                </div>
+              </header>
+              <div class="chart-host">
+                <svg id="rec-bar-att-means" class="chart-svg" role="img" aria-label="Missed attestations — Bitwise vs institutional mean vs Lido median"></svg>
+              </div>
+            </article>
+          </section>
+
+          <section class="dash-row">
+            <article class="dash-card">
+              <header class="dash-card-head">
+                <span class="kicker">Missed blocks · vs named institutional peers</span>
+                <div class="chart-legend">
+                  <span><span class="swatch bitwise"></span>Bitwise</span>
+                  <span><span class="swatch inst-chip"></span>Other institutional peers</span>
+                </div>
+              </header>
+              <div class="chart-host">
+                <svg id="rec-bar-blocks-peers" class="chart-svg" role="img" aria-label="Missed blocks by operator"></svg>
+              </div>
+            </article>
+          </section>
+
+          <section class="dash-row">
+            <article class="dash-card">
+              <header class="dash-card-head">
+                <span class="kicker">Missed blocks · vs Lido mean &amp; institutional mean</span>
+                <div class="chart-legend">
+                  <span><span class="swatch bitwise"></span>Bitwise</span>
+                  <span><span class="swatch inst-chip"></span>Institutional mean</span>
+                  <span><span class="swatch" style="background:var(--chart-bar)"></span>Lido median</span>
+                </div>
+              </header>
+              <div class="chart-host">
+                <svg id="rec-bar-blocks-means" class="chart-svg" role="img" aria-label="Missed blocks — Bitwise vs institutional mean vs Lido median"></svg>
+              </div>
+            </article>
+          </section>
+
+          <section class="dash-row">
+            <article class="dash-card">
+              <header class="dash-card-head">
+                <span class="kicker">BeaconScore total · weekly, 2025 – H1 2026</span>
+                <div class="chart-legend">
+                  <span><span class="swatch bitwise"></span>Bitwise</span>
+                  <span><span class="swatch" style="background:var(--chart-axis)"></span>Lido mean</span>
+                  <span><span class="swatch inst-chip"></span>Institutional mean</span>
+                </div>
+              </header>
+              <div class="chart-host">
+                <svg id="rec-chart-beaconscore" class="trend-svg" role="img" aria-label="BeaconScore total, weekly, 2025 through H1 2026"></svg>
+              </div>
+            </article>
+          </section>
+
+          <p class="ranking-source" style="margin-top:1.5rem;">
+            Source · beaconcha.in v2 · <code>POST /api/v2/ethereum/validators/performance-aggregate</code>. The four bar charts use the evaluation window selected in the nav (top right) — same data as the Deck tab. The BeaconScore line chart is a fixed weekly series, 2025-01-01 through 2026-06-30, independent of the window selector.
           </p>
 
         </div>
